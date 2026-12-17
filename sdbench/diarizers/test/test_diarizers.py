@@ -1,0 +1,157 @@
+# Copyright 2026 Olewave, LLC
+# SPDX-License-Identifier: Apache-2.0
+"""The adapter contract, the runner around it and the paid-call guards, with no model and no network."""
+
+import argparse
+import csv
+import sys
+
+import pytest
+
+import sdbench.diarizers as registry
+from sdbench import runner
+from sdbench.diarizers import cloud
+from sdbench.diarizers.base import DiarizerAdapter, DiarizerError, DiarizerOutput, turns_from_words
+from sdbench.diarizers.subprocess_diarizer import SubprocessDiarizer
+from sdbench.schema import Turn, dump_rttm
+
+REF = {"m1": [Turn("A", 0, 10), Turn("B", 10, 20)], "m2": [Turn("A", 0, 20)]}
+
+
+class Oracle(DiarizerAdapter):
+    """Returns the reference for m1 and fails on m2."""
+
+    def diarize(self, audio_path: str) -> DiarizerOutput:
+        if "m2" in audio_path:
+            raise DiarizerError("boom")
+        return DiarizerOutput(REF["m1"])
+
+
+def test_words_join_into_turns_by_one_rule():
+    words = [("A", 0.0, 0.4), ("A", 0.5, 1.0),   # a 0.1 s pause joins
+             ("A", 2.0, 2.5),                    # a 1 s pause starts a new turn
+             ("B", 2.6, 3.0), ("A", 3.05, 3.5)]  # another speaker always ends the turn
+    assert turns_from_words(words, max_gap_s=0.25) == [
+        Turn("A", 0.0, 1.0), Turn("A", 2.0, 2.5), Turn("B", 2.6, 3.0), Turn("A", 3.05, 3.5)]
+
+
+@pytest.fixture
+def checkout(tmp_path, monkeypatch):
+    """A toy checkout with one corpus, two recordings and one recipe."""
+    corpus = tmp_path / "datasets/languages/en/toy"
+    (corpus / "split").mkdir(parents=True)
+    (corpus / "config.yaml").write_text(
+        'subset: test\naudio: {near: "{rec}.wav"}\nreference: "{subset}/{rec}.rttm"\n')
+    (corpus / "split/test.list").write_text("m1\nm2\n")
+    recipe = tmp_path / "evals/diarizers/oracle"
+    recipe.mkdir(parents=True)
+    (recipe / "config.yaml").write_text("name: oracle\nadapter: oracle\n")
+    for rec, turns in REF.items():
+        (tmp_path / "audio").mkdir(exist_ok=True)
+        (tmp_path / "audio" / f"{rec}.wav").write_bytes(b"")
+        dump_rttm({rec: turns}, tmp_path / "ref/test" / f"{rec}.rttm")
+    monkeypatch.setattr(runner, "ROOT", tmp_path)
+    monkeypatch.setitem(registry._REGISTRY, "oracle", f"{__name__}:Oracle")
+    monkeypatch.setenv("SDBENCH_TOY_ROOT", str(tmp_path / "audio"))
+    monkeypatch.setenv("SDBENCH_TOY_REF", str(tmp_path / "ref"))
+    return recipe
+
+
+def _run(**kw):
+    args = {"system": "oracle", "corpus": "toy", "subset": None, "condition": None,
+            "limit": None, "score_only": False, **kw}
+    return runner.cmd_run(argparse.Namespace(**args))
+
+
+def test_a_failed_recording_fails_the_run_and_costs_the_row(checkout):
+    assert _run() == 1                           # m2 failed, so the run can't finish green
+    cell = checkout / "en/toy/test/near"
+    row = next(csv.DictReader((cell / "scores.csv").read_text().splitlines()))
+    assert (row["system"], row["cell"], row["n_absent"]) == ("oracle", "en/toy/test/near", "1")
+    assert float(row["der_pct"]) == 50.0         # m2's 20 s stay in the denominator, all missed
+    assert _run(score_only=True) == 0            # a rescore calls no system
+    assert next(csv.DictReader((cell / "scores.csv").read_text().splitlines())) == row
+
+
+def test_a_limited_run_never_lands_in_the_published_cell(checkout):
+    assert _run(limit=1) == 0
+    assert (checkout / "en/toy/test/near.limit1/scores.csv").exists()
+    assert not (checkout / "en/toy/test/near").exists()
+
+
+def test_an_unstaged_corpus_fails_loudly(checkout, monkeypatch):
+    monkeypatch.delenv("SDBENCH_TOY_ROOT")
+    with pytest.raises(SystemExit, match="SDBENCH_TOY_ROOT is not set"):
+        _run()
+
+
+DEEPGRAM_RESPONSE = {"results": {"channels": [{"alternatives": [{"words": [
+    {"word": "hi", "start": 0.0, "end": 0.4, "speaker": 0},
+    {"word": "there", "start": 0.5, "end": 0.9, "speaker": 0},
+    {"word": "hello", "start": 1.0, "end": 1.5, "speaker": 1},
+]}]}]}}
+
+
+WORKER = """\
+import argparse, json, pathlib, sys
+ap = argparse.ArgumentParser()
+for a in ("--manifest", "--out", "--params"):
+    ap.add_argument(a)
+args = ap.parse_args()
+rec, audio = pathlib.Path(args.manifest).read_text().splitlines()[0].split("\\t")
+speaker = json.loads(args.params)["speaker"]
+(pathlib.Path(args.out) / f"{rec}.rttm").write_text(
+    f"SPEAKER {rec} 1 0.000 2.500 <NA> <NA> {speaker} <NA> <NA>\\n")
+sys.exit(3)  # dies before the second recording
+"""
+
+
+def test_an_open_model_runs_through_its_worker(tmp_path):
+    """The worker contract, with a stub worker in place of a model and of its venv."""
+    python = tmp_path / "venv/bin/python"
+    python.parent.mkdir(parents=True)
+    python.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
+    python.chmod(0o755)
+    (tmp_path / "worker.py").write_text(WORKER)
+    out = SubprocessDiarizer("stub", {"speaker": "s1"}, tmp_path).diarize_corpus(
+        {"m1": "/audio/m1.wav", "m2": "/audio/m2.wav"})
+    assert list(out) == ["m1"]                   # m1 survives the crash, and m2 is absent
+    assert out["m1"].turns == [Turn("s1", 0.0, 2.5)]
+    with pytest.raises(DiarizerError, match="download_and_install.sh"):  # no environment, no run
+        SubprocessDiarizer("stub", {"venv": "nowhere"}, tmp_path).diarize_corpus({"m1": "/audio/m1.wav"})
+
+
+def test_a_paid_call_is_made_once_and_the_cap_holds(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_post(url, data, headers, **kw):
+        calls.append((url, headers))
+        return DEEPGRAM_RESPONSE
+
+    monkeypatch.setattr(cloud, "post", fake_post)
+    monkeypatch.setenv("DEEPGRAM_API_KEY", "secret-key")
+    monkeypatch.delenv("DEEPGRAM_STT_API_KEY", raising=False)
+    (tmp_path / "a.wav").write_bytes(b"audio a")
+    (tmp_path / "b.wav").write_bytes(b"audio b")
+    dg = cloud.Deepgram("deepgram", {"max_calls": 1}, tmp_path)
+
+    first = dg.diarize(str(tmp_path / "a.wav"))
+    assert first.turns == [Turn("spk0", 0.0, 0.9), Turn("spk1", 1.0, 1.5)]
+    assert dg.diarize(str(tmp_path / "a.wav")).turns == first.turns
+    assert len(calls) == 1                                   # the second answer came from the cache
+    url, headers = calls[0]
+    assert "diarize=true" in url and "mip_opt_out=true" in url
+    assert headers["Authorization"] == "Token secret-key"
+    cached = list((tmp_path / "cache").glob("*.json"))
+    assert len(cached) == 1 and "secret-key" not in cached[0].read_text()
+    with pytest.raises(DiarizerError, match="max_calls"):
+        dg.diarize(str(tmp_path / "b.wav"))                  # new audio would be a second paid call
+    assert len(calls) == 1
+
+
+def test_no_key_means_no_call(tmp_path, monkeypatch):
+    monkeypatch.delenv("DEEPGRAM_API_KEY", raising=False)
+    monkeypatch.delenv("DEEPGRAM_STT_API_KEY", raising=False)
+    (tmp_path / "a.wav").write_bytes(b"audio a")
+    with pytest.raises(DiarizerError, match="no credential"):
+        cloud.Deepgram("deepgram", {}, tmp_path).diarize(str(tmp_path / "a.wav"))

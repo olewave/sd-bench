@@ -1,0 +1,26 @@
+# pyannote community-1. TRACK 1, OPEN WEIGHTS.
+#
+# The open pipeline most of the field compares against. A local segmentation
+# model, a speaker embedding model and a clustering step. The recipe runs it
+# with the settings its model card ships, and it is told nothing about a
+# meeting. It receives no speaker count.
+#
+# Installed in its OWN venv (evals/diarizers/pyannote/venv), never the shared
+# .venv, and driven through worker.py beside this file.
+#
+# GATED. Accept the conditions on the model page with your Hugging Face
+# account, then put HF_TOKEN in .sdbench.env.
+#
+# Run on all four AMI cells on 10 December 2026, dev and test on both
+# conditions.
+name: pyannote
+adapter: subprocess
+access: open
+version: "community-1"
+params:
+  venv: venv
+  model: pyannote/speaker-diarization-community-1
+  # The Hugging Face commit, read on 9 December 2026, so the row names one
+  # fixed set of weights.
+  revision: 3533c8cf8e369892e6b79ff1bf80f7b0286a54ee
+  device: cuda

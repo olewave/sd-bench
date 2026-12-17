@@ -1,0 +1,28 @@
+SD-Bench
+Copyright 2026 Olewave, LLC
+
+This product includes software developed at Olewave, LLC (https://olewave.com).
+
+
+Third-party material in this distribution
+
+datasets/languages/en/ami/split/train.list, dev.list and test.list restate the
+Full-corpus-ASR partition of the AMI Meeting Corpus, as the AMI diarization
+setup of BUT Speech@FIT lists it
+(https://github.com/BUTSpeechFIT/AMI-diarization-setup, lists/). They carry
+meeting names only, no corpus audio and no corpus text.
+
+The diarization error rate in sdbench/score/der.py follows the definition of
+NIST md-eval, and the Jaccard error rate follows the Second DIHARD Challenge
+(Ryant et al., 2019). Both are written from the definitions. No code is taken
+from md-eval, dscore or pyannote.metrics.
+
+datasets/languages/en/ami/reference/ is derived from the manual annotations
+1.6.2 of the AMI Meeting Corpus (CC BY 4.0, University of Edinburgh). It holds
+the corpus's words, speakers and vocal sounds, with the words timed again by
+Olign, Olewave's forced aligner. These files are distributed under CC BY 4.0,
+not under the Apache License. Their README gives the attribution and how they
+were made.
+
+The audio of the AMI Meeting Corpus and the reference RTTM files of the AMI
+diarization setup are not distributed with this software.

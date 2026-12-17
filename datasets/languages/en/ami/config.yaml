@@ -1,0 +1,34 @@
+# AMI Meeting Corpus, the canonical dataset config. The recipe of a system says
+# how the system runs, and this file says what the data is.
+#
+# CC BY 4.0, University of Edinburgh. Open, large, and staged by you. SD-Bench
+# ships the meeting lists and never the audio. With no root set, a run stops
+# and names the variable to set. Nothing is fetched.
+#
+#   SDBENCH_AMI_ROOT   the amicorpus/ folder, with <meeting>/audio/ inside
+#   SDBENCH_AMI_REF    optional, another folder of <subset>/<meeting>.rttm to
+#                      score against instead of reference/ beside this file
+#
+# datasets/prep/README.md stages the audio.
+
+# Which split a run takes when none is named. Membership is split/<subset>.list,
+# the corpus's own Full-corpus-ASR partition.
+subset: test             # test | dev | train
+
+# THE CONDITIONS. Each is a recording of the same meeting, scored against the
+# same reference, so the gap between two conditions is what the room costs. The
+# first one is the default.
+audio:
+  # The corpus's own mix of every participant's headset microphone.
+  headset: "{rec}/audio/{rec}.Mix-Headset.wav"
+  # One far-field microphone, the first of the first table array. The
+  # literature calls it SDM, the single distant microphone.
+  distant: "{rec}/audio/{rec}.Array1-01.wav"
+
+# THE REFERENCE, under reference/ beside this file, dev and test. AMI's words
+# and speakers, timed again by Olign v1.2.2 on each speaker's own headset, in
+# NIST's form. Every transcribed word is speech, and a speaker's own pause of
+# 0.3 s or less is joined. AMI's laughter and other vocal sounds are NON-LEX
+# lines, which are not scored, and the words are LEXEME lines, which bound
+# those zones. See reference/README.md and records/README.md.
+reference: "{subset}/{rec}.rttm"

@@ -1,0 +1,11 @@
+# English corpora, the language-level dataset config. It lists the corpora the
+# board scores. tools/check_data_use.py reads it, so a row's data_use.yaml must
+# answer for every corpus enabled here.
+#
+# Each corpus's own config, datasets/languages/en/<corpus>/config.yaml, says
+# what its data is. Staged roots are machine settings and live in the
+# gitignored .sdbench.env, which is why no path appears in a tracked file.
+# Staging and splits: datasets/README.md.
+
+gold:
+  ami: { enabled: true }

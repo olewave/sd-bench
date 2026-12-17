@@ -1,0 +1,71 @@
+# Changelog
+
+## 0.5.0, 17 December 2026
+
+The first release. It holds the scorer, the AMI reference and the recipes of
+three open diarizers, each run on AMI dev and test. The leaderboard opens with
+the first snapshot.
+
+- **Scorer.** Diarization error rate with its three parts and the Jaccard
+  error rate, with no collar and overlap scored. The DER parts equal
+  `pyannote.metrics` to the float on random recordings, and the JER follows
+  DIHARD's dscore.
+- **NIST's rules and boundary F1.** A speaker's own pause of 0.3 s or less is
+  speech in the reference, and vocal sounds marked as `NON-LEX` are not
+  scored, as md-eval does. On AMI test with Olign's word times, DER is within
+  0.03 to 0.06 points of md-eval v22 once scored over md-eval's span. The rest
+  of the gap is md-eval dropping a zone that starts where another ends.
+  Speaker-labelled boundary F1 at 0.25 s joins the row as `bf1_pct`.
+- **Zones stop at word edges, as md-eval's do.** The reference now carries
+  AMI's words as `LEXEME` lines. Without them a laugh inside a long turn took
+  up to 0.5 s of words on each side out of scoring, 1,666 s of speaker time on
+  AMI test, and DER came out 0.6 to 1.2 points low.
+  `datasets/prep/ami_nist_reference.py` writes the AMI reference in this form.
+- **Word scores, each in two versions.** WDER gives each scored reference word
+  to the system speaker that covers most of it. WDER (AA), `wder_aa_pct`,
+  counts wrong and missed words, as the Artificial Analysis Diarization Index
+  v1.1 does. WDER (Google), `wder_google_pct`, counts wrong words over the
+  words given to someone, the formula of El Shafey et al. (2019) at Google.
+  cpWER and tcpWER score a system that returns its words as `LEXEME` lines.
+  cpWER (CHiME-6), `cpwer_chime_pct`, ignores times, and tcpWER (CHiME-8),
+  `tcpwer_chime_pct`, aligns words only within 5 s. Both count a right word
+  under the wrong speaker twice. cpWER (AA) and tcpWER (AA), `cpwer_aa_pct`
+  and `tcpwer_aa_pct`, align the words those leave over a second time and
+  count it once. tcpWER (AA) is what Artificial Analysis publishes as cpWER.
+  cpWER (CHiME-6) equals MeetEval's `cpwer` and tcpWER (CHiME-8) its `tcpwer`
+  on 300 random recordings. A version is named metric (institute), and AA is
+  Artificial Analysis. The reference's `LEXEME` lines now keep their words, so
+  fillers are left out.
+- **Self-test.** `sdbench selftest` scores five oracle systems against answers
+  fixed in advance.
+- **Adapters.** One contract for diarizers. Open models run in their own
+  interpreter through a worker, and commercial APIs run over plain HTTPS with
+  a response cache and a spend cap. Recipes for pyannote community-1,
+  NVIDIA Nemotron 3 Diarization and DiariZen, each run on all four AMI cells,
+  and an adapter for Deepgram Nova-3, not run yet.
+- **Runner.** `sdbench run` takes one system and one cell and keeps the
+  hypothesis, so a metric change is a rescore.
+- **Dataset.** AMI dev and test on two conditions, the headset mix and one
+  distant microphone.
+- **The reference is Olign's re-timing of AMI's words, and it ships here.**
+  AMI's own word times leave no gap between words, so a speaker's pauses
+  count as speech. Olign v1.2.2 aligned the same words and speakers again on each
+  speaker's own headset, and the turns follow NIST's 0.3 s join. The files
+  are under `datasets/languages/en/ami/reference/`, CC BY 4.0. Olewave makes
+  Olign and runs the board, so the check is NTT's independent alignment,
+  6.79 h of speaker time on test against Olign's 6.69 h, with the same order
+  of models. BUT's `only_words` reference, 8.53 h, is still what most papers
+  report, and `SDBENCH_AMI_REF` scores against it for comparison.
+- **IB4002 aligned on the right headsets.** AMI's `meetings.xml` names the
+  wrong headset for all four speakers of this dev meeting, so Olign had
+  aligned their words on other speakers' microphones. The reference builder
+  now checks that each speaker is loudest on their own headset before any
+  call, and IB4002 was aligned again. The test meetings all passed the
+  check, so the board does not move.
+- **A second look at clip edges.** A chunk whose first or last word Olign put
+  at the edge of its clip went again, joined with the speaker's next chunk or
+  with 1.0 s of context, 1,033 clips in all. Speaker time barely moves, and
+  every DER rises by 0.05 to 0.34 points with the order unchanged.
+- **Rules.** Drafts of the board rules, the pre-release rules and the
+  training-data questions, from FA-Bench's, with a CI check of every row's
+  `data_use.yaml`.

@@ -1,0 +1,46 @@
+# Deepgram Nova. TRACK 1, COMMERCIAL.
+#
+# ON HOLD. No commercial API is run yet, so this recipe has no row. Do not send
+# a request until the hold is lifted.
+#
+# The endpoint transcribes and labels each word with a speaker. Track 1 reads
+# only the speaker and the times of each word and joins them into turns. The
+# words themselves are Track 2's business.
+#
+# CREDENTIAL: DEEPGRAM_STT_API_KEY (or DEEPGRAM_API_KEY), from the environment
+# or .sdbench.env (gitignored). Never put a key in this file. It is tracked and
+# public.
+#
+# NOT REPRODUCIBLE THE WAY AN OPEN CHECKPOINT IS. "nova-3" names a service, not
+# an artefact anyone can pin, and it can change under the same name. The row
+# records what the endpoint returned on the date of the run. That is why
+# `access: commercial` is declared here.
+#
+# NOT RUN YET. The adapter is written against the public API reference and
+# tested with the network stubbed. Before the first paid call, read "Before a
+# paid sweep" in evals/README.md, then try two meetings with max_calls: 2.
+name: deepgram
+adapter: deepgram
+access: commercial
+version: "nova-3"
+params:
+  # The request asks the vendor not to keep the audio or train on it. This does
+  # not change the answer, so it is outside the response cache key.
+  data_opt_out: true
+  model: nova-3
+  language: en
+  # THE ROW'S ONE SETTING. Consecutive words of one speaker join into one turn
+  # when the pause between them is at most this many seconds. Choose it on the
+  # dev set and keep it on every cell (board rules 4 and 7). 0.25 is a starting
+  # value, not a tuned one. It is applied after the vendor answered, so a sweep
+  # over it costs nothing.
+  max_gap_s: 0.25
+  # A meeting is one request of up to an hour of audio.
+  timeout_s: 900
+  retries: 5
+  # Responses are cached under evals/diarizers/deepgram/cache/, keyed by audio
+  # bytes + model + every request option, so a rescore or a restart costs
+  # nothing. Set `cache: false` only to force a re-bill on purpose.
+  cache: true
+  # Uncomment to cap spend while testing a new key.
+  # max_calls: 2

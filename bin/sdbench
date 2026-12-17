@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Run SD-Bench's CLI from THIS checkout's venv, with no activation.
+#
+#     ./bin/sdbench selftest
+#     export PATH="$PWD/bin:$PATH" && sdbench selftest      # plain `sdbench`, anywhere
+#
+# The commands read datasets/ and evals/ from the checkout the package sits in,
+# so the shim always uses the venv that belongs to the checkout it sits in. It
+# resolves the checkout from its own location, so a symlink into ~/.local/bin
+# keeps working:  ln -s "$PWD/bin/sdbench" ~/.local/bin/sdbench
+set -euo pipefail
+
+self=${BASH_SOURCE[0]}
+# Follow a symlink chain to the real file, so $ROOT is the checkout, not ~/.local/bin.
+while [ -L "$self" ]; do
+  target=$(readlink "$self")
+  case $target in
+    /*) self=$target ;;
+    *)  self=$(dirname "$self")/$target ;;
+  esac
+done
+ROOT=$(cd "$(dirname "$self")/.." && pwd)
+
+PY="$ROOT/.venv/bin/python"
+if [ ! -x "$PY" ]; then
+  echo "no project venv at $ROOT/.venv" >&2
+  echo "create it with:  uv venv --python 3.12 .venv && uv pip install -e ." >&2
+  exit 1
+fi
+
+exec "$PY" -m sdbench.cli "$@"

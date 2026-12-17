@@ -1,0 +1,72 @@
+[project]
+name = "sd-bench"
+dynamic = ["version"]
+description = "Who spoke when. Speaker diarization accuracy of open models and commercial APIs on a near and a distant microphone, scored against the corpus's own speaker turns."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Olewave, LLC" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+
+# The scorer and the runner need nothing else. Every system under test installs
+# itself from its own recipe, evals/<kind>/<tool>/download_and_install.sh, into
+# its own environment, so nothing SD-Bench imports needs torch.
+dependencies = [
+    "numpy",
+    "scipy",          # the one-to-one speaker mapping (linear_sum_assignment)
+    "pyyaml",
+]
+
+[project.urls]
+Homepage = "https://github.com/olewave/sd-bench"
+Leaderboard = "https://olewave.com/en/leaderboard/sd-bench"
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+sdbench = "sdbench.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "sdbench.__version__"}
+
+[build-system]
+# 77 is the first setuptools that reads license-files (PEP 639).
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["sdbench*"]
+# Tests live beside the code they cover (sdbench/<module>/test/), which is
+# good for finding them and wrong for shipping them. Exclude them from wheels.
+exclude = ["sdbench*.test", "sdbench*.test.*"]
+
+[tool.pytest.ini_options]
+testpaths = ["sdbench"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# Each tool's repo/ and venv/ are its upstream checkout and its own environment.
+extend-exclude = [
+    "evals/*/*/repo/",
+    "evals/*/*/venv/",
+]
+
+[tool.ruff.lint]
+ignore = [
+    # BLE001 blind-except. Every adapter and worker catches broadly on purpose.
+    # One recording's failure must not abort a sweep. The catches log to stderr
+    # and carry on, and `sdbench run` exits non-zero for every recording that
+    # came back with nothing, so a sweep that loses one cannot finish green
+    # (test_a_failed_recording_fails_the_run_and_costs_the_row).
+    "BLE001",
+]

@@ -1,0 +1,52 @@
+# Environments
+.venv/
+.venv-ci/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+
+# summary/ is SCRIPT OUTPUT, all of it (the selftest writes there). What gets
+# PUBLISHED is a deliberate act instead, a dated snapshot on the leaderboard.
+/summary/
+
+# Audio never enters the history, whatever its licence.
+*.wav
+*.flac
+*.mp3
+*.sph
+
+# This machine's settings (SDBENCH_*) and its API keys. The tracked template is
+# .sdbench.env.example.
+.sdbench.env
+
+# Per-tool checkouts and environments, large and rebuildable from
+# evals/<kind>/<tool>/download_and_install.sh. ** rather than a fixed depth, so a
+# nested recipe (<tool>/exps/<name>/, <tool>/v<version>/) is covered too.
+evals/**/repo/
+evals/**/venv/
+evals/**/log/
+
+# Cached responses from the paid endpoints (evals/<kind>/<tool>/cache/). Keyed by
+# audio bytes + model + request options, so a rescore never re-bills. Local by
+# design, and rebuildable only at the cost of another paid sweep.
+evals/**/cache/
+
+# A tool's entire output tree, evals/<kind>/<tool>/<lang>/<corpus>/<subset>/<condition>/.
+# ALL of it is derived, the hypothesis from a run and the scores from that
+# hypothesis in seconds. POSITIONAL, one line per recipe shape and per language,
+# the same shapes as sdbench/runner.py::_RECIPE_GLOBS. Add a line here when a
+# shape or a language is added there.
+evals/*/*/en/
+evals/*/*/exps/*/en/
+evals/*/*/v*/en/
+hyp.rttm
+
+# Internal working notes at the repo root, never published
+/TODO.md
+
+# Each recipe's install output. requirements.lock is kept in git, as fa-bench does.
+install.log

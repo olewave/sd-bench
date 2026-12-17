@@ -1,0 +1,29 @@
+# NVIDIA Nemotron 3 Diarization. TRACK 1, OPEN WEIGHTS.
+#
+# An end-to-end Sortformer model, 100M parameters, up to 8 speakers, released in
+# November 2026. It streams. The recipe runs the offline setting of its model
+# card, a 30.4 s input buffer, which is its most accurate.
+#
+# Its own venv, with NeMo, and driven through worker.py beside this file.
+#
+# OpenMDW 1.1, not gated. Run on all four AMI cells, dev and test on both
+# conditions, on 10 December 2026. Its NeMo comes from source, see
+# download_and_install.sh.
+#
+# TRAINING DATA. Its card lists AMI train and dev among its training data, so its
+# row answers yes to the dev question (docs/rules/data_use.md).
+name: nemotron
+adapter: subprocess
+access: open
+version: "3"
+params:
+  venv: venv
+  model: nvidia/Nemotron-3-Diarization
+  # The Hugging Face commit, read on 9 December 2026. NeMo's from_pretrained
+  # cannot pin it, so the worker checks that this is what it downloaded.
+  revision: 52a432672732425e4c19765b9fec9b5810e6f4ba
+  # The offline setting of the model card, in 80 ms frames.
+  chunk_len: 340
+  chunk_right_context: 40
+  fifo_len: 40
+  spkcache_update_period: 300

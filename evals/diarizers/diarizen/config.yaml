@@ -1,0 +1,25 @@
+# DiariZen, WavLM large pruned to 80%, md v2. TRACK 1, OPEN WEIGHTS.
+#
+# BUT Speech@FIT's end-to-end segmentation on a pruned WavLM, with clustering
+# from pyannote 3.1 on top. Up to four speakers at once. Its card reports AMI
+# in the same strict setting, on BUT's only_words reference.
+#
+# Its own venv and its own checkout of the DiariZen code under repo/, both
+# rebuilt by download_and_install.sh. Driven through worker.py beside this file.
+#
+# THE WEIGHTS ARE CC BY-NC 4.0, non-commercial. The code is MIT. Read the
+# upstream terms before you run it commercially. Run on all four AMI cells, dev
+# and test on both conditions, on 10 December 2026. Its torch 2.1.1 has no
+# kernels for the RTX PRO 6000 (compute 12.0), so it runs on an RTX 4090.
+name: diarizen
+adapter: subprocess
+access: open
+version: "wavlm-large-s80-md-v2"
+params:
+  venv: venv
+  model: BUT-FIT/diarizen-wavlm-large-s80-md-v2
+  # The Hugging Face commit and the code commit, read on 9 December 2026.
+  revision: 027b3e221b9d81dce2be794084f1dbd3ba2da403
+  code_commit: 844f5555b0a98acd0931511fc641a8c5b8ba92c7
+  # The card's 32 runs out of memory in the 8.7 GB a shared 4090 had free.
+  batch_size: 8
