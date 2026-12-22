@@ -22,9 +22,11 @@ no call at all, so a cached cell replays with no risk of a bill.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import os
+import subprocess
 import time
 import urllib.error
 import urllib.parse
@@ -37,8 +39,9 @@ from sdbench.schema import Turn
 RETRY_STATUS = frozenset({408, 429, 500, 502, 503, 504})
 
 
-def post(url: str, data: bytes, headers: dict[str, str], timeout_s: float, retries: int) -> dict:
-    """One POST, JSON back, with a wait that doubles on the retryable statuses.
+def post(url: str, data: bytes | None, headers: dict[str, str], timeout_s: float, retries: int,
+         method: str = "POST") -> dict:
+    """One request, POST unless told otherwise, JSON back, with a wait that doubles on the retryable statuses.
 
     A 400 or a 401 is never retried. Retrying those burns money for nothing.
     """
@@ -47,7 +50,7 @@ def post(url: str, data: bytes, headers: dict[str, str], timeout_s: float, retri
     # board reports latency.
     for attempt in range(retries + 1):
         try:
-            req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+            req = urllib.request.Request(url, data=data, headers=headers, method=method)
             with urllib.request.urlopen(req, timeout=timeout_s) as r:
                 return json.loads(r.read())
         except urllib.error.HTTPError as e:
@@ -150,3 +153,60 @@ class Deepgram(CloudDiarizer):
     def turns(self, response: dict) -> list[Turn]:
         return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
                                 self.params.get("max_gap_s", 0.25))
+
+
+class Gemini(CloudDiarizer):
+    """Gemini Transcribe over the Interactions API, in verbatim mode with a speaker on each word.
+
+    The audio goes inline. A request holds at most 100 MB, and an AMI meeting of 50
+    minutes is 95 MB of WAV before base64, so it is sent as FLAC, lossless and about half
+    the size. ffmpeg does the conversion, and the cache key is still the WAV's bytes.
+    """
+
+    key_envs = ("GEMINI_STT_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY")
+    url = "https://generativelanguage.googleapis.com/v1beta/interactions"
+
+    def options(self) -> dict:
+        p = self.params
+        return {"model": p.get("model", "gemini-transcribe-1"), "language": p.get("language", "en-US"),
+                "mode": {"type": "verbatim", "diarization_mode": "speaker",
+                         "timestamp_granularities": ["word"]}}
+
+    def request(self, audio: bytes, options: dict) -> dict:
+        flac = subprocess.run(["ffmpeg", "-v", "error", "-i", "pipe:0", "-f", "flac", "pipe:1"],
+                              input=audio, capture_output=True, check=True).stdout
+        body = {"model": options["model"],
+                "input": [{"type": "audio", "mime_type": "audio/flac",
+                           "data": base64.b64encode(flac).decode()}],
+                "generation_config": {"transcription_config": {
+                    "mode": options["mode"], "language_codes": [options["language"]]}},
+                "store": False}  # the interaction is not kept on Google's side
+        headers = {"x-goog-api-key": self.key(), "Content-Type": "application/json"}
+        timeout_s, retries = self.params.get("timeout_s", 1800), self.params.get("retries", 5)
+        r = post(self.url, json.dumps(body).encode(), headers, timeout_s=timeout_s, retries=retries)
+        deadline = time.monotonic() + timeout_s
+        while r.get("status") in ("queued", "in_progress") and r.get("id"):
+            if time.monotonic() > deadline:
+                raise DiarizerError(f"still {r['status']} after {timeout_s} s")
+            time.sleep(5)
+            r = post(f"{self.url}/{r['id']}", None, headers, timeout_s=timeout_s, retries=retries,
+                     method="GET")
+        if r.get("status") not in (None, "completed"):
+            raise DiarizerError(f"status {r.get('status')!r}: {json.dumps(r)[:300]}")
+        return r
+
+    def words(self, response: dict) -> list[Turn]:
+        out = []
+        for step in response.get("steps") or []:
+            for c in step.get("content") or []:
+                for a in c.get("annotations") or []:
+                    if a.get("type") == "word_info" and a.get("speaker") is not None \
+                            and "start_offset" in a:
+                        start = float(a["start_offset"].rstrip("s"))
+                        end = float(a.get("end_offset", a["start_offset"]).rstrip("s"))
+                        out.append(Turn(str(a["speaker"]), start, end, "".join(str(a.get("text", "")).split())))
+        return out
+
+    def turns(self, response: dict) -> list[Turn]:
+        return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
+                                self.params.get("max_gap_s", 0.2))

@@ -16,6 +16,11 @@
   their speakers passes them on, and the hypothesis holds them as `LEXEME`
   lines beside the turns, so cpWER and tcpWER score the system. Deepgram is the
   first. Before, its hypothesis held turns only and those scores were empty.
+- **Gemini Transcribe 1 runs.** A new adapter, `gemini`, calls Google's
+  Interactions API in verbatim mode with a speaker on each word, and sends a
+  whole meeting in one request as lossless FLAC. It ran on AMI dev and test,
+  each on the headset mix and on the distant microphone, 68 requests on 22
+  December 2026.
 
 ## 0.5.0, 17 December 2026
 

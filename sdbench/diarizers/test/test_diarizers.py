@@ -4,6 +4,7 @@
 
 import argparse
 import csv
+import json
 import sys
 
 import pytest
@@ -159,3 +160,30 @@ def test_no_key_means_no_call(tmp_path, monkeypatch):
     (tmp_path / "a.wav").write_bytes(b"audio a")
     with pytest.raises(DiarizerError, match="no credential"):
         cloud.Deepgram("deepgram", {}, tmp_path).diarize(str(tmp_path / "a.wav"))
+
+
+GEMINI_RESPONSE = {"status": "completed", "model": "gemini-transcribe-1", "steps": [{"content": [{
+    "type": "text", "text": "hi there hello", "annotations": [
+        {"type": "word_info", "text": "hi", "speaker": "spk:0", "start_offset": "0s", "end_offset": "0.400s"},
+        {"type": "word_info", "text": "there", "speaker": "spk:0", "start_offset": "0.500s", "end_offset": "0.900s"},
+        {"type": "word_info", "text": "hello", "speaker": "spk:1", "start_offset": "1s", "end_offset": "1.500s"},
+    ]}]}]}
+
+
+def test_gemini_asks_for_a_speaker_on_each_word(tmp_path, monkeypatch):
+    sent = []
+
+    def fake_post(url, data, headers, **kw):
+        sent.append(json.loads(data))
+        return GEMINI_RESPONSE
+
+    monkeypatch.setattr(cloud, "post", fake_post)
+    monkeypatch.setattr(cloud.subprocess, "run", lambda *a, **kw: type("P", (), {"stdout": b"flac"})())
+    monkeypatch.setenv("GEMINI_API_KEY", "secret-key")
+    (tmp_path / "a.wav").write_bytes(b"audio a")
+    out = cloud.Gemini("gemini", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    mode = sent[0]["generation_config"]["transcription_config"]["mode"]
+    assert mode == {"type": "verbatim", "diarization_mode": "speaker", "timestamp_granularities": ["word"]}
+    assert sent[0]["store"] is False and sent[0]["input"][0]["mime_type"] == "audio/flac"
+    assert out.turns == [Turn("spk:0", 0.0, 0.9), Turn("spk:1", 1.0, 1.5)]
+    assert [w.word for w in out.words] == ["hi", "there", "hello"]
