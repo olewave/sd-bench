@@ -60,6 +60,11 @@
 - **Google Chirp 3 is wired, not run yet.** A new adapter, `google_chirp`, runs
   a Speech-to-Text v2 batch job with Chirp 3 and `diarizationConfig`, from a
   Cloud Storage copy deleted afterwards.
+- **Each paid call's time is kept.** Beside each cached answer,
+  `cache/timing/<key>.json` holds when the call started, its wall time, the
+  audio's size, and how much of the time was retry backoff and the sleep
+  between polls of a batch job, as FA-Bench keeps it. Answers cached before this
+  have no timing file.
 
 ## 0.5.0, 17 December 2026
 
