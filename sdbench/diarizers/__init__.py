@@ -22,6 +22,7 @@ _REGISTRY = {
     "deepgram": "sdbench.diarizers.cloud:Deepgram",
     "gemini": "sdbench.diarizers.cloud:Gemini",
     "mai_transcribe": "sdbench.diarizers.cloud:MaiTranscribe",
+    "elevenlabs": "sdbench.diarizers.cloud:ElevenLabs",
 }
 
 

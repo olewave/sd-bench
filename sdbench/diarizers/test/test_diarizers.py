@@ -215,3 +215,32 @@ def test_mai_transcribe_gives_each_word_its_phrase_speaker(tmp_path, monkeypatch
     assert b"audio a" in body
     assert out.turns == [Turn("spk0", 0.0, 0.9), Turn("spk1", 1.0, 1.5)]
     assert [w.word for w in out.words] == ["hi", "there.", "hello"]
+
+
+def _stub(monkeypatch, tmp_path, env, replies):
+    """Fake the network. Each call takes the next reply. Returns the list of (url, data, method) sent."""
+    sent, replies = [], list(replies)
+
+    def fake_post(url, data, headers, method="POST", **kw):
+        sent.append((url, data, method))
+        return replies.pop(0)
+
+    monkeypatch.setattr(cloud, "post", fake_post)
+    monkeypatch.setattr(cloud.time, "sleep", lambda s: None)
+    monkeypatch.setattr(cloud, "flac", lambda audio: b"flac " + audio, raising=False)  # from the IBM step on
+    monkeypatch.setenv(env, "secret-key")
+    (tmp_path / "a.wav").write_bytes(b"audio a")
+    return sent
+
+
+def test_elevenlabs_keeps_words_and_drops_spacing(tmp_path, monkeypatch):
+    sent = _stub(monkeypatch, tmp_path, "ELEVENLABS_API_KEY", [{"words": [
+        {"text": "hi", "type": "word", "start": 0.0, "end": 0.4, "speaker_id": "speaker_0"},
+        {"text": " ", "type": "spacing", "start": 0.4, "end": 0.5, "speaker_id": "speaker_0"},
+        {"text": "there", "type": "word", "start": 0.5, "end": 0.9, "speaker_id": "speaker_0"},
+        {"text": "(laughs)", "type": "audio_event", "start": 0.9, "end": 1.0, "speaker_id": "speaker_1"},
+        {"text": "hello", "type": "word", "start": 1.0, "end": 1.5, "speaker_id": "speaker_1"}]}])
+    out = cloud.ElevenLabs("elevenlabs", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    assert b'name="diarize"\r\n\r\ntrue' in sent[0][1] and b"audio a" in sent[0][1]
+    assert out.turns == [Turn("speaker_0", 0.0, 0.9), Turn("speaker_1", 1.0, 1.5)]
+    assert [w.word for w in out.words] == ["hi", "there", "hello"]

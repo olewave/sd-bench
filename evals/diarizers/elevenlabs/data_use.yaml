@@ -1,0 +1,30 @@
+system: "ElevenLabs Scribe v3"
+version: "scribe_v3"
+maker: "ElevenLabs"
+filled_by: "Wei Chu (@weiwchu), Olewave, from ElevenLabs' public pages, until ElevenLabs files its own"
+date: "2026-12-22"
+
+# No ElevenLabs page describes the training data of Scribe v3. The launch post
+# measures diarization on ElevenLabs' own dataset of real meetings, agent calls
+# and voice notes, which it plans to open source, and names no other corpus.
+# No page names AMI or says test sets were kept out, so every answer is
+# "not disclosed".
+sources:
+  announcement: "https://elevenlabs.io/blog/scribe-v3"
+  models: "https://elevenlabs.io/docs/overview/models"
+  docs: "https://elevenlabs.io/docs/api-reference/speech-to-text/convert"
+  recipe: "https://github.com/olewave/sd-bench/blob/main/evals/diarizers/elevenlabs/config.yaml"
+
+datasets:
+  en/ami: {answer: "not disclosed"}
+
+settings_chosen:
+  - setting: max_gap_s, the longest pause that joins two words into one turn
+    value: "0.5"
+    chosen_on: [en/ami/dev]
+    score: "mean DER of the headset and distant dev cells, no collar, swept from 0 to 2 s"
+    source: recipe
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.
