@@ -60,10 +60,11 @@ def test_a_language_needs_all_its_datasets(monkeypatch):
     assert any("en/second is missing" in e for e in cdu.check_maker(FILLED))
 
 
-def test_new_row_without_a_file_fails(tmp_path):
+def test_new_row_without_a_file_fails(tmp_path, monkeypatch):
+    monkeypatch.setattr(cdu, "NO_STATEMENT", {"old_row"})
     for t in cdu.TRACKS:
         (tmp_path / t).mkdir(parents=True)
-    for row in ("new_diarizer", "pyannote"):  # new, and one Olewave added without a statement
+    for row in ("new_diarizer", "old_row"):  # new, and one Olewave added without a statement
         (tmp_path / "evals/diarizers" / row).mkdir()
         (tmp_path / "evals/diarizers" / row / "config.yaml").write_text("name: x\n")
     (tmp_path / "evals/diarizers/toy/en").mkdir(parents=True)  # run output, no config.yaml

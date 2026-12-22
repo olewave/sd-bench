@@ -1,0 +1,45 @@
+system: "DiariZen"
+version: "BUT-FIT/diarizen-wavlm-large-s80-md-v2 at 027b3e22, code 844f555"
+maker: "Brno University of Technology, BUT Speech@FIT"
+filled_by: "Wei Chu (@weiwchu), Olewave, from BUT's model card, papers and code, until BUT files its own"
+date: "2026-12-22"
+
+# The card names AMI among its training corpora. Paper 2506.18623, section
+# III-A, uses "the official train/dev/test splits when available" and merges
+# the development sets for validation. Paper 2409.09408, Table I, gives AMI
+# train 134 files, dev 18 and test 16, which matches our lists less the two
+# train meetings with no array audio. The embedding and the PLDA are trained
+# on VoxCeleb2.
+sources:
+  model_card: "https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md-v2/tree/027b3e221b9d81dce2be794084f1dbd3ba2da403"
+  paper_compound: "https://arxiv.org/abs/2506.18623"
+  paper_pruning: "https://arxiv.org/abs/2505.24111"
+  paper: "https://arxiv.org/abs/2409.09408"
+  code: "https://github.com/BUTSpeechFIT/DiariZen/tree/844f5555b0a98acd0931511fc641a8c5b8ba92c7"
+
+datasets:
+  en/ami:
+    train:
+      answer: "yes"
+      source: paper_compound
+      files: "the 134 meetings of train.list that have array audio"
+    dev:
+      answer: "no"
+      source: paper_compound
+      note: "The development sets were merged for validation, which chose checkpoints, and not trained on."
+    test_training: {answer: "no", source: paper}
+    test_tuning:
+      answer: "no"
+      source: code
+      note: "The repository README says all experiments use the same clustering settings across datasets."
+
+settings_chosen:
+  - setting: checkpoint average
+    value: "the 5 best checkpoints by validation loss"
+    chosen_on: [en/ami/dev]
+    score: "validation loss on the merged development sets of the training corpora"
+    source: code
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.
