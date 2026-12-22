@@ -23,6 +23,7 @@ _REGISTRY = {
     "gemini": "sdbench.diarizers.cloud:Gemini",
     "mai_transcribe": "sdbench.diarizers.cloud:MaiTranscribe",
     "elevenlabs": "sdbench.diarizers.cloud:ElevenLabs",
+    "speechmatics": "sdbench.diarizers.cloud:Speechmatics",
 }
 
 

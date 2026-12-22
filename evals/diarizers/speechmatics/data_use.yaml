@@ -1,0 +1,32 @@
+system: "Speechmatics Enhanced"
+version: "operating point enhanced, batch API v2"
+maker: "Speechmatics"
+filled_by: "Wei Chu (@weiwchu), Olewave, from Speechmatics' public pages, until Speechmatics files its own"
+date: "2026-12-22"
+
+# Speechmatics gives its training data only in hours, over a million hours of
+# unlabelled audio and a few thousand of transcribed audio, and names no
+# corpus. Its 2023 Ursa launch post scores the enhanced model on AMI-IHM and
+# AMI-SDM1, 9.25 and 25.39 word error rate, without naming the split. That is
+# evaluation. No page says whether AMI was in training or test sets were kept
+# out, so every answer is "not disclosed".
+sources:
+  ursa: "https://www.speechmatics.com/company/articles-and-news/introducing-ursa-the-worlds-most-accurate-speech-to-text"
+  ursa2: "https://www.speechmatics.com/company/articles-and-news/ursa-2-elevating-speech-recognition-across-52-languages"
+  models: "https://docs.speechmatics.com/speech-to-text/models.md"
+  docs: "https://docs.speechmatics.com/speech-to-text/features/diarization"
+  recipe: "https://github.com/olewave/sd-bench/blob/main/evals/diarizers/speechmatics/config.yaml"
+
+datasets:
+  en/ami: {answer: "not disclosed"}
+
+settings_chosen:
+  - setting: max_gap_s, the longest pause that joins two words into one turn
+    value: "0.2"
+    chosen_on: [en/ami/dev]
+    score: "mean DER of the headset and distant dev cells, no collar, swept from 0 to 2 s"
+    source: recipe
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.

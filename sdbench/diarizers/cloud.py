@@ -74,6 +74,21 @@ def multipart(fields: dict[str, str], file_field: str, audio: bytes,
     return head.encode() + audio + f"\r\n--{b}--\r\n".encode(), f"multipart/form-data; boundary={b}"
 
 
+def wait(fetch, state, done: str, failed: tuple[str, ...], timeout_s: float, every_s: float = 10.0) -> dict:
+    """Fetch a batch job until ``state(r)`` is ``done``. A failed state or the deadline raises."""
+    deadline = time.monotonic() + timeout_s
+    while True:
+        r = fetch()
+        s = state(r)
+        if s == done:
+            return r
+        if s in failed:
+            raise DiarizerError(f"job {s}: {json.dumps(r)[:300]}")
+        if time.monotonic() > deadline:
+            raise DiarizerError(f"job still {s!r} after {timeout_s} s")
+        time.sleep(every_s)
+
+
 class CloudDiarizer(DiarizerAdapter):
     """Cache, spend cap and credentials, shared by every endpoint."""
 
@@ -307,6 +322,48 @@ class ElevenLabs(CloudDiarizer):
         return [Turn(w["speaker_id"], w["start"], w["end"], "".join(str(w.get("text", "")).split()))
                 for w in response.get("words") or []
                 if (w.get("type") or "word") == "word" and w.get("speaker_id") is not None]
+
+    def turns(self, response: dict) -> list[Turn]:
+        return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
+                                self.params.get("max_gap_s", 0.2))
+
+
+class Speechmatics(CloudDiarizer):
+    """Speechmatics batch jobs with ``diarization: speaker``. Each word carries S1, S2 and so on.
+
+    Words labelled UU, speaker unknown, are dropped, so they count as missed speech.
+    """
+
+    key_envs = ("SPEECHMATICS_STT_API_KEY", "SPEECHMATICS_API_KEY")
+    base = "https://asr.api.speechmatics.com/v2"
+
+    def options(self) -> dict:
+        p = self.params
+        return {"operating_point": p.get("operating_point", "enhanced"), "language": p.get("language", "en"),
+                "diarization": "speaker"}
+
+    def request(self, audio: bytes, options: dict) -> dict:
+        auth = {"Authorization": f"Bearer {self.key()}"}
+        timeout_s, retries = self.params.get("timeout_s", 7200), self.params.get("retries", 5)
+        config = {"type": "transcription", "transcription_config": {
+            "language": options["language"], "operating_point": options["operating_point"],
+            "diarization": options["diarization"]}}
+        body, ctype = multipart({"config": json.dumps(config)}, "data_file", audio)
+        job = post(f"{self.base}/jobs", body, {**auth, "Content-Type": ctype}, timeout_s=900, retries=retries)
+        get = lambda path: post(f"{self.base}/jobs/{job['id']}{path}", None, auth, timeout_s=300,
+                                retries=retries, method="GET")
+        wait(lambda: get(""), lambda r: (r.get("job") or {}).get("status"), "done",
+             ("rejected", "expired", "deleted"), timeout_s)
+        return get("/transcript?format=json-v2")
+
+    def words(self, response: dict) -> list[Turn]:
+        out = []
+        for item in response.get("results") or []:
+            alt = (item.get("alternatives") or [{}])[0]
+            if item.get("type") == "word" and alt.get("speaker") not in (None, "UU"):
+                out.append(Turn(alt["speaker"], float(item["start_time"]), float(item["end_time"]),
+                                "".join(str(alt.get("content", "")).split())))
+        return out
 
     def turns(self, response: dict) -> list[Turn]:
         return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],

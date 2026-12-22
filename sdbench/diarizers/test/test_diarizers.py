@@ -244,3 +244,18 @@ def test_elevenlabs_keeps_words_and_drops_spacing(tmp_path, monkeypatch):
     assert b'name="diarize"\r\n\r\ntrue' in sent[0][1] and b"audio a" in sent[0][1]
     assert out.turns == [Turn("speaker_0", 0.0, 0.9), Turn("speaker_1", 1.0, 1.5)]
     assert [w.word for w in out.words] == ["hi", "there", "hello"]
+
+
+def test_speechmatics_polls_the_job_and_drops_unknown_speakers(tmp_path, monkeypatch):
+    word = lambda c, s, e, spk: {"type": "word", "start_time": s, "end_time": e,
+                                 "alternatives": [{"content": c, "speaker": spk}]}
+    sent = _stub(monkeypatch, tmp_path, "SPEECHMATICS_API_KEY", [
+        {"id": "j1"}, {"job": {"status": "running"}}, {"job": {"status": "done"}},
+        {"results": [word("hi", 0.0, 0.4, "S1"), word("there", 0.5, 0.9, "S1"), word("um", 0.9, 1.0, "UU"),
+                     {"type": "punctuation", "start_time": 0.9, "end_time": 0.9, "alternatives": [{"content": "."}]},
+                     word("hello", 1.0, 1.5, "S2")]}])
+    out = cloud.Speechmatics("speechmatics", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    assert b'"diarization": "speaker"' in sent[0][1]
+    assert [u for u, _, m in sent[1:]] == [cloud.Speechmatics.base + "/jobs/j1"] * 2 + \
+        [cloud.Speechmatics.base + "/jobs/j1/transcript?format=json-v2"]
+    assert out.turns == [Turn("S1", 0.0, 0.9), Turn("S2", 1.0, 1.5)]
