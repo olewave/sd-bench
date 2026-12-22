@@ -52,6 +52,11 @@
   copy deleted afterwards. It ran on AMI dev and test, each on the headset mix
   and on the distant microphone, 68 requests on 22 December 2026. Its one
   setting, `max_gap_s`, is 0.25 s, chosen on dev.
+- **Zoom Scribe Pro runs.** A new adapter, `zoom_scribe`, calls Zoom Scribe in
+  fast mode with diarization on, from an S3 link that lasts an hour. Speakers
+  come on segments, so each word takes its segment's. It ran on AMI dev and
+  test, each on the headset mix and on the distant microphone, 68 requests on 22
+  December 2026. Its one setting, `max_gap_s`, is 0.5 s, chosen on dev.
 
 ## 0.5.0, 17 December 2026
 

@@ -57,9 +57,10 @@ def dump_rttm(recordings: dict[str, list[Turn]], path: str | Path) -> None:
     """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
+    f = lambda s: "_".join(str(s).split())  # RTTM fields split on whitespace, so a space would cut a label
     lines = [
-        f"LEXEME {rec} 1 {t.start:.3f} {t.end - t.start:.3f} {t.word} lex {t.speaker} <NA> <NA>\n" if t.word else
-        f"SPEAKER {rec} 1 {t.start:.3f} {t.end - t.start:.3f} <NA> <NA> {t.speaker} <NA> <NA>\n"
+        f"LEXEME {rec} 1 {t.start:.3f} {t.end - t.start:.3f} {f(t.word)} lex {f(t.speaker)} <NA> <NA>\n" if t.word else
+        f"SPEAKER {rec} 1 {t.start:.3f} {t.end - t.start:.3f} <NA> <NA> {f(t.speaker)} <NA> <NA>\n"
         for rec in sorted(recordings)
         for t in sorted(recordings[rec], key=lambda t: (t.start, t.end, t.speaker))
     ]
