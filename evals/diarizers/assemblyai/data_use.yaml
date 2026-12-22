@@ -1,0 +1,32 @@
+system: "AssemblyAI STT-3.7"
+version: "assemblyai-stt-3-7"
+maker: "AssemblyAI"
+filled_by: "Wei Chu (@weiwchu), Olewave, from AssemblyAI's public pages, until AssemblyAI files its own"
+date: "2026-12-22"
+
+# No page lists the training data of STT-3.7 or of the speaker diarization
+# model that shipped with it. AssemblyAI's benchmarks page scores STT-3.7 on
+# AMI, DER 21.1 with a 0.25 s collar and cpWER 21.6, without naming the
+# meetings. That is evaluation. A 2024 statement that its models were not
+# trained on its test sets covers Universal-2, not this model. So every
+# answer is "not disclosed".
+sources:
+  announcement: "https://www.assemblyai.com/blog/introducing-assemblyai-stt-3-7"
+  research: "https://www.assemblyai.com/blog/assemblyai-stt-3-7-research"
+  benchmarks: "https://www.assemblyai.com/benchmarks"
+  docs: "https://www.assemblyai.com/docs/speech-to-text/speaker-diarization"
+  recipe: "https://github.com/olewave/sd-bench/blob/main/evals/diarizers/assemblyai/config.yaml"
+
+datasets:
+  en/ami: {answer: "not disclosed"}
+
+settings_chosen:
+  - setting: max_gap_s, the longest pause that joins two words into one turn
+    value: "0.4"
+    chosen_on: [en/ami/dev]
+    score: "mean DER of the headset and distant dev cells, no collar, swept from 0 to 2 s"
+    source: recipe
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.

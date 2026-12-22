@@ -368,3 +368,41 @@ class Speechmatics(CloudDiarizer):
     def turns(self, response: dict) -> list[Turn]:
         return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
                                 self.params.get("max_gap_s", 0.2))
+
+
+class AssemblyAI(CloudDiarizer):
+    """AssemblyAI's async transcript with ``speaker_labels``. Each word carries a speaker letter.
+
+    The audio is uploaded first, then a transcript is asked for and polled. Times come in
+    milliseconds. No speaker count is sent.
+    """
+
+    key_envs = ("ASSEMBLYAI_STT_API_KEY", "ASSEMBLYAI_API_KEY")
+    base = "https://api.assemblyai.com/v2"
+
+    def options(self) -> dict:
+        p = self.params
+        return {"model": p.get("model", "assemblyai-stt-3-7"), "language": p.get("language", "en_us"),
+                "speaker_labels": True, "punctuate": True, "format_text": False, "disfluencies": True}
+
+    def request(self, audio: bytes, options: dict) -> dict:
+        auth = {"authorization": self.key()}
+        timeout_s, retries = self.params.get("timeout_s", 7200), self.params.get("retries", 5)
+        up = post(f"{self.base}/upload", audio, {**auth, "Content-Type": "application/octet-stream"},
+                  timeout_s=900, retries=retries)
+        body = {"audio_url": up["upload_url"], "speech_models": [options["model"]],
+                "language_code": options["language"],
+                **{k: options[k] for k in ("speaker_labels", "punctuate", "format_text", "disfluencies")}}
+        job = post(f"{self.base}/transcript", json.dumps(body).encode(),
+                   {**auth, "Content-Type": "application/json"}, timeout_s=300, retries=retries)
+        return wait(lambda: post(f"{self.base}/transcript/{job['id']}", None, auth, timeout_s=300,
+                                 retries=retries, method="GET"),
+                    lambda r: r.get("status"), "completed", ("error",), timeout_s)
+
+    def words(self, response: dict) -> list[Turn]:
+        return [Turn(w["speaker"], w["start"] / 1000, w["end"] / 1000, "".join(str(w.get("text", "")).split()))
+                for w in response.get("words") or [] if w.get("speaker") is not None]
+
+    def turns(self, response: dict) -> list[Turn]:
+        return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
+                                self.params.get("max_gap_s", 0.2))

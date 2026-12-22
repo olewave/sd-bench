@@ -24,6 +24,7 @@ _REGISTRY = {
     "mai_transcribe": "sdbench.diarizers.cloud:MaiTranscribe",
     "elevenlabs": "sdbench.diarizers.cloud:ElevenLabs",
     "speechmatics": "sdbench.diarizers.cloud:Speechmatics",
+    "assemblyai": "sdbench.diarizers.cloud:AssemblyAI",
 }
 
 

@@ -37,6 +37,11 @@
   speaker. It ran on AMI dev and test, each on the headset mix and on the
   distant microphone, 68 requests on 22 December 2026. Its one setting,
   `max_gap_s`, is 0.2 s, chosen on dev.
+- **AssemblyAI STT-3.7 runs.** A new adapter, `assemblyai`, uploads the audio to
+  AssemblyAI and polls a transcript with `speaker_labels` on, and each word
+  carries a speaker. It ran on AMI dev and test, each on the headset mix and on
+  the distant microphone, 68 requests on 22 December 2026. Its one setting,
+  `max_gap_s`, is 0.4 s, chosen on dev.
 
 ## 0.5.0, 17 December 2026
 

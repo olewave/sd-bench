@@ -259,3 +259,15 @@ def test_speechmatics_polls_the_job_and_drops_unknown_speakers(tmp_path, monkeyp
     assert [u for u, _, m in sent[1:]] == [cloud.Speechmatics.base + "/jobs/j1"] * 2 + \
         [cloud.Speechmatics.base + "/jobs/j1/transcript?format=json-v2"]
     assert out.turns == [Turn("S1", 0.0, 0.9), Turn("S2", 1.0, 1.5)]
+
+
+def test_assemblyai_uploads_then_polls_and_reads_milliseconds(tmp_path, monkeypatch):
+    sent = _stub(monkeypatch, tmp_path, "ASSEMBLYAI_API_KEY", [
+        {"upload_url": "https://cdn/u1"}, {"id": "t1", "status": "queued"}, {"status": "processing"},
+        {"status": "completed", "words": [{"text": "hi", "start": 0, "end": 400, "speaker": "A"},
+                                          {"text": "there", "start": 500, "end": 900, "speaker": "A"},
+                                          {"text": "hello", "start": 1000, "end": 1500, "speaker": "B"}]}])
+    out = cloud.AssemblyAI("assemblyai", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    body = json.loads(sent[1][1])
+    assert sent[0][1] == b"audio a" and body["audio_url"] == "https://cdn/u1" and body["speaker_labels"] is True
+    assert out.turns == [Turn("A", 0.0, 0.9), Turn("B", 1.0, 1.5)]
