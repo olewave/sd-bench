@@ -49,7 +49,7 @@ The times need a few honest sentences. The corpus timed its words with
 **forced alignment**, a recognizer run on each headset channel with the
 transcript in hand, and those times leave no gap between the words of a turn,
 even across a pause you can hear. SD-Bench aligns the same words again on the
-same headset channels with **Olign v1.2.2**, Olewave's forced aligner. So the
+same headset channels with **Olign v1.3.1**, Olewave's forced aligner. So the
 words and their speakers are human work, and the turn boundaries are a
 machine's reading of clean close-talk audio. Every word is speech, a speaker's
 own pause of 0.3 s or less is joined into the turn, as NIST did, and laughter

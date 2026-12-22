@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **The AMI reference is timed by Olign v1.3.1.** The same words, speakers and
+  vocal sounds as in 0.5.0, aligned again on each speaker's own headset by
+  Olign v1.3.1 in place of v1.2.2, on 22 December 2026. One of 7,581 test
+  chunks keeps AMI's own times, against two before, and none of 8,656 on dev.
+  The test meetings hold 6.69 h of speaker time. A row scored on the 0.5.0
+  reference needs a rescore and not a new run, since its hypothesis does not
+  change.
+
 ## 0.5.0, 17 December 2026
 
 The first release. It holds the scorer, the AMI reference and the recipes of
