@@ -123,6 +123,12 @@ def aws(params: dict, *args: str) -> dict:
     return {} if not out else json.loads(out) if out[0] in "{[" else {"text": out}
 
 
+def flac(audio: bytes) -> bytes:
+    """WAV to FLAC, lossless and about half the size, for endpoints with a size cap."""
+    return subprocess.run(["ffmpeg", "-v", "error", "-i", "pipe:0", "-f", "flac", "pipe:1"],
+                          input=audio, capture_output=True, check=True).stdout
+
+
 class CloudDiarizer(DiarizerAdapter):
     """Cache, spend cap and credentials, shared by every endpoint."""
 
@@ -630,6 +636,49 @@ class GoogleChirp(CloudDiarizer):
                      "".join(str(w.get("word", "")).split()))
                 for res in (response.get("transcript") or {}).get("results") or []
                 for w in (res.get("alternatives") or [{}])[0].get("words") or [] if w.get("speakerLabel")]
+
+    def turns(self, response: dict) -> list[Turn]:
+        return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
+                                self.params.get("max_gap_s", 0.2))
+
+
+class IBMWatson(CloudDiarizer):
+    """IBM Watson Speech to Text, asynchronous recognitions with ``speaker_labels``.
+
+    Speakers come in their own list, matched to the words by start time. A request holds at
+    most 100 MB, so the audio goes as FLAC. IBM tunes speaker labels for two speakers and
+    calls more than six undefined.
+    """
+
+    key_envs = ("IBM_STT_API_KEY", "IBM_API_KEY")
+
+    def options(self) -> dict:
+        return {"model": self.params.get("model", "en-US_Multimedia"), "speaker_labels": "true",
+                "timestamps": "true"}
+
+    def request(self, audio: bytes, options: dict) -> dict:
+        base = (self.params.get("service_url") or os.environ.get("IBM_STT_URL", "")).rstrip("/")
+        if not base:
+            raise DiarizerError("no service URL. Set IBM_STT_URL in .sdbench.env")
+        auth = {"Authorization": "Basic " + base64.b64encode(f"apikey:{self.key()}".encode()).decode()}
+        timeout_s, retries = self.params.get("timeout_s", 7200), self.params.get("retries", 5)
+        job = post(f"{base}/v1/recognitions?" + urllib.parse.urlencode(options), flac(audio),
+                   {**auth, "Content-Type": "audio/flac"}, timeout_s=900, retries=retries)
+        url = f"{base}/v1/recognitions/{job['id']}"
+        r = wait(lambda: post(url, None, auth, timeout_s=300, retries=retries, method="GET"),
+                 lambda r: r.get("status"), "completed", ("failed",), timeout_s)
+        try:
+            post(url, None, auth, timeout_s=60, retries=1, method="DELETE")
+        except (DiarizerError, json.JSONDecodeError):
+            pass  # IBM deletes finished jobs after a week on its own
+        return r["results"][0]
+
+    def words(self, response: dict) -> list[Turn]:
+        spk = {round(s["from"], 2): s["speaker"] for s in response.get("speaker_labels") or []}
+        return [Turn(str(spk[round(st, 2)]), st, en, "".join(str(w).split()))
+                for res in response.get("results") or []
+                for w, st, en in (res.get("alternatives") or [{}])[0].get("timestamps") or []
+                if round(st, 2) in spk]
 
     def turns(self, response: dict) -> list[Turn]:
         return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],

@@ -1,0 +1,30 @@
+# IBM Watson Speech to Text. TRACK 1, COMMERCIAL.
+#
+# An asynchronous recognition with speaker_labels on. Speakers come in their own
+# list, matched to the words by start time, and Track 1 joins the words. The
+# audio goes as FLAC to stay under the 100 MB request limit.
+#
+# CREDENTIAL: IBM_STT_API_KEY (or IBM_API_KEY) and IBM_STT_URL, the service
+# instance's URL, from the environment or .sdbench.env (gitignored). Never put a
+# key in this file. It is tracked and public.
+# https://cloud.ibm.com/docs/speech-to-text?topic=speech-to-text-speaker-labels
+#
+# NOT REPRODUCIBLE THE WAY AN OPEN CHECKPOINT IS. See the Deepgram recipe for why
+# `access: commercial` is declared here.
+#
+# NO SPEAKER COUNT IS SENT. IBM tunes speaker labels for two speakers and calls
+# more than six undefined. AMI meetings have four or five.
+name: ibm
+adapter: ibm
+access: commercial
+version: "en-US_Multimedia"
+params:
+  model: en-US_Multimedia
+  timeout_s: 7200
+  # THE ROW'S ONE SETTING, as in the Deepgram recipe. Chosen by a sweep on AMI dev
+  # from 0 to 2 s.
+  max_gap_s: 0.4
+  retries: 5
+  cache: true
+  # Uncomment to cap spend while testing a new key.
+  # max_calls: 2
