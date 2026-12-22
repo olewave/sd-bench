@@ -28,6 +28,7 @@ _REGISTRY = {
     "azure_speech": "sdbench.diarizers.cloud:AzureSpeech",
     "aws_transcribe": "sdbench.diarizers.cloud:AwsTranscribe",
     "zoom_scribe": "sdbench.diarizers.cloud:ZoomScribe",
+    "google_chirp": "sdbench.diarizers.cloud:GoogleChirp",
 }
 
 

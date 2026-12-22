@@ -57,6 +57,9 @@
   come on segments, so each word takes its segment's. It ran on AMI dev and
   test, each on the headset mix and on the distant microphone, 68 requests on 22
   December 2026. Its one setting, `max_gap_s`, is 0.5 s, chosen on dev.
+- **Google Chirp 3 is wired, not run yet.** A new adapter, `google_chirp`, runs
+  a Speech-to-Text v2 batch job with Chirp 3 and `diarizationConfig`, from a
+  Cloud Storage copy deleted afterwards.
 
 ## 0.5.0, 17 December 2026
 

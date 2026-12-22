@@ -59,6 +59,7 @@ reproducible from a single command.
   [Zoom Scribe Pro](https://www.zoom.com/en/products/ai-services/scribe-api/)
   have run on AMI dev and test, each on the headset mix and on the distant
   microphone.
+  [Google Chirp 3](https://cloud.google.com/speech-to-text/v2/docs/chirp_3-model) is wired and not run yet.
 
 **Results** will be on the
 [leaderboard](https://olewave.com/en/leaderboard/sd-bench).
@@ -311,8 +312,8 @@ of speakers.
 
 ## Status
 
-The roster is listed at the top. Every system on it has run on AMI dev and
-test, each on the headset mix and on the distant microphone, and is scored
+The roster is listed at the top. Every system on it but Google Chirp 3 has run on AMI dev
+and test, each on the headset mix and on the distant microphone, and is scored
 against the reference that ships here. Their numbers go on the leaderboard
 with the first snapshot. Deepgram Nova-3, Gemini Transcribe 1 and MAI-Transcribe
 2.5 are the first commercial APIs to run, on 22 December 2026. ElevenLabs Scribe

@@ -1,0 +1,32 @@
+# Google Cloud Speech-to-Text, Chirp 3. TRACK 1, COMMERCIAL. NOT RUN YET.
+#
+# A v2 batch job with diarizationConfig on. A whole meeting is read from Cloud
+# Storage, so the WAV goes to a bucket first and is deleted after the answer.
+# Each word comes back with a speaker label, and Track 1 joins the words.
+#
+# CREDENTIAL: GOOGLE_STT_ACCESS_TOKEN, an OAuth bearer token (v2 takes no API
+# key), plus GOOGLE_STT_PROJECT_ID and GOOGLE_STT_BUCKET, from the environment
+# or .sdbench.env (gitignored). Never put a key in this file. It is tracked and
+# public. https://cloud.google.com/speech-to-text/v2/docs/chirp_3-model
+#
+# NOT REPRODUCIBLE THE WAY AN OPEN CHECKPOINT IS. See the Deepgram recipe for why
+# `access: commercial` is declared here.
+#
+# NO SPEAKER COUNT IS SENT. diarizationConfig is empty, so the model decides.
+name: google_chirp
+adapter: google_chirp
+access: commercial
+version: "chirp_3, Speech-to-Text v2"
+params:
+  model: chirp_3
+  language: en-US
+  # Chirp 3 runs in the us and eu multi-regions.
+  location: us
+  timeout_s: 7200
+  # THE ROW'S ONE SETTING, as in the Deepgram recipe. To be chosen by a sweep on
+  # AMI dev from 0 to 2 s.
+  max_gap_s: 0.2
+  retries: 5
+  cache: true
+  # Uncomment to cap spend while testing a new key.
+  # max_calls: 2

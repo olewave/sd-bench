@@ -332,6 +332,23 @@ def test_zoom_sends_a_presigned_link_and_gives_words_their_segment_speaker(tmp_p
     assert calls == [("s3", "cp"), ("s3", "presign"), ("s3", "rm")]
     assert out.turns == [Turn("Speaker 1", 0.0, 0.9), Turn("Speaker 2", 1.0, 1.5)]
 
+
+def test_google_chirp_uploads_runs_a_batch_job_and_deletes_the_audio(tmp_path, monkeypatch):
+    monkeypatch.setenv("GOOGLE_STT_PROJECT_ID", "proj")
+    monkeypatch.setenv("GOOGLE_STT_BUCKET", "bkt")
+    words = [{"word": "hi", "startOffset": "0s", "endOffset": "0.400s", "speakerLabel": "1"},
+             {"word": "there", "startOffset": "0.500s", "endOffset": "0.900s", "speakerLabel": "1"},
+             {"word": "hello", "startOffset": "1s", "endOffset": "1.500s", "speakerLabel": "2"}]
+    sent = _stub(monkeypatch, tmp_path, "GOOGLE_STT_ACCESS_TOKEN", [
+        {}, {"name": "projects/proj/locations/us/operations/op1"}, {"done": False},
+        {"done": True, "response": {"results": {"gs://bkt/sdbench/google_chirp/" + cloud.hashlib.sha256(b"audio a").hexdigest()[:24]
+                                                + ".wav": {"transcript": {"results": [{"alternatives": [{"words": words}]}]}}}}},
+        {}])
+    out = cloud.GoogleChirp("google_chirp", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    assert json.loads(sent[1][1])["config"]["features"]["diarizationConfig"] == {}
+    assert sent[2][0].endswith("/v2/projects/proj/locations/us/operations/op1") and sent[-1][2] == "DELETE"
+    assert out.turns == [Turn("1", 0.0, 0.9), Turn("2", 1.0, 1.5)]
+
 def test_a_speaker_label_with_a_space_stays_one_rttm_field(tmp_path):
     dump_rttm({"m1": [Turn("Speaker 1", 0.0, 0.9), Turn("Speaker 2", 1.0, 1.5, "hello there")]}, tmp_path / "h.rttm")
     assert load_rttm(tmp_path / "h.rttm")["m1"] == [Turn("Speaker_1", 0.0, 0.9)]
