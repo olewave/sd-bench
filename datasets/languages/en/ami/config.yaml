@@ -26,7 +26,7 @@ audio:
   distant: "{rec}/audio/{rec}.Array1-01.wav"
 
 # THE REFERENCE, under reference/ beside this file, dev and test. AMI's words
-# and speakers, timed again by Olign v1.2.2 on each speaker's own headset, in
+# and speakers, timed again by Olign v1.3.1 on each speaker's own headset, in
 # NIST's form. Every transcribed word is speech, and a speaker's own pause of
 # 0.3 s or less is joined. AMI's laughter and other vocal sounds are NON-LEX
 # lines, which are not scored, and the words are LEXEME lines, which bound
