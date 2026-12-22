@@ -1,0 +1,39 @@
+# MAI-Transcribe 2.5 (Microsoft AI). TRACK 1, COMMERCIAL.
+#
+# It runs on Azure Speech's fast transcription endpoint, picked by enhancedMode,
+# with diarization on. Speakers come back on phrases, so each word takes its
+# phrase's speaker, and Track 1 joins the words into turns.
+#
+# CREDENTIAL: AZURE_SPEECH_STT_API_KEY (or AZURE_SPEECH_API_KEY,
+# AZURE_SPEECH_KEY) and AZURE_SPEECH_ENDPOINT, the host of a Speech resource in
+# a region that serves MAI-Transcribe, from the environment or .sdbench.env
+# (gitignored). Never put a key in this file. It is tracked and public.
+# https://learn.microsoft.com/en-us/azure/ai-services/speech-service/mai-transcribe
+#
+# NOT REPRODUCIBLE THE WAY AN OPEN CHECKPOINT IS. See the Deepgram recipe for why
+# `access: commercial` is declared here.
+#
+# NO SPEAKER COUNT IS SENT. Microsoft documents maxSpeakers for Azure's own
+# model only, so the endpoint's default is used.
+#
+# RUN on 22 December 2026 UTC, on AMI dev and test with both microphones, 68
+# requests, all answered in full.
+name: mai_transcribe
+adapter: mai_transcribe
+access: commercial
+version: "MAI-Transcribe-2.5, Azure Speech api-version 2025-10-15"
+params:
+  model: MAI-Transcribe-2.5
+  language: en-US
+  # PINNED. MAI-Transcribe's docs and the REST reference use this version.
+  api_version: "2025-10-15"
+  # verbatim keeps fillers and false starts, which AMI transcribes.
+  transcribe_style: verbatim
+  # THE ROW'S ONE SETTING, as in the Deepgram recipe. 0.3 was chosen by a sweep
+  # on AMI dev from 0 to 2 s.
+  max_gap_s: 0.3
+  timeout_s: 900
+  retries: 5
+  cache: true
+  # Uncomment to cap spend while testing a new key.
+  # max_calls: 2

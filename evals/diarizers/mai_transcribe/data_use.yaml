@@ -1,0 +1,29 @@
+system: "MAI-Transcribe 2.5"
+version: "MAI-Transcribe-2.5, Azure Speech api-version 2025-10-15"
+maker: "Microsoft AI"
+filled_by: "Wei Chu (@weiwchu), Olewave, from Microsoft's public pages, until Microsoft AI files its own"
+date: "2026-12-22"
+
+# Neither the Foundry catalog page nor the MAI-Transcribe 2 model card has a
+# section on training data. The card names meeting transcription only as a use
+# case, and its benchmarks are FLEURS and Artificial Analysis. A 2.5 card was
+# not published. So every answer is "not disclosed".
+sources:
+  catalog: "https://ai.azure.com/catalog/models/MAI-Transcribe-2.5"
+  model_card: "https://microsoft.ai/pdf/MAI-Transcribe-2-Model-Card.pdf"
+  docs: "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/mai-transcribe"
+  recipe: "https://github.com/olewave/sd-bench/blob/main/evals/diarizers/mai_transcribe/config.yaml"
+
+datasets:
+  en/ami: {answer: "not disclosed"}
+
+settings_chosen:
+  - setting: max_gap_s, the longest pause that joins two words into one turn
+    value: "0.3"
+    chosen_on: [en/ami/dev]
+    score: "mean DER of the headset and distant dev cells, no collar, swept from 0 to 2 s"
+    source: recipe
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.
