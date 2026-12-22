@@ -4,6 +4,7 @@
 
 import argparse
 import csv
+import io
 import json
 import sys
 
@@ -279,3 +280,34 @@ def test_azure_speech_sends_no_enhanced_mode(tmp_path, monkeypatch):
     out = cloud.AzureSpeech("azure_speech", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
     assert b'"diarization": {"enabled": true}' in sent[0][1] and b"enhancedMode" not in sent[0][1]
     assert out.turns == [Turn("spk0", 0.0, 0.9), Turn("spk1", 1.0, 1.5)]
+
+
+def test_aws_transcribe_cleans_up_and_reads_speaker_segments(tmp_path, monkeypatch):
+    calls = []
+    item = lambda c, s, e: {"type": "pronunciation", "start_time": s, "end_time": e, "alternatives": [{"content": c}]}
+    transcript = {"results": {"items": [item("hi", "0.0", "0.4"), item("there", "0.5", "0.9"),
+                                        {"type": "punctuation", "alternatives": [{"content": "."}]},
+                                        item("hello", "1.0", "1.5")],
+                              "speaker_labels": {"segments": [
+                                  {"items": [{"start_time": "0.0", "speaker_label": "spk_0"},
+                                             {"start_time": "0.5", "speaker_label": "spk_0"}]},
+                                  {"items": [{"start_time": "1.0", "speaker_label": "spk_1"}]}]}}}
+
+    def fake_aws(self, *args):
+        calls.append(args[:2])
+        if args[1] == "get-transcription-job":
+            return {"TranscriptionJob": {"TranscriptionJobStatus": "COMPLETED",
+                                         "Transcript": {"TranscriptFileUri": "https://s3/t.json"}}}
+        return {}
+
+    monkeypatch.setattr(cloud.AwsTranscribe, "aws", fake_aws)
+    monkeypatch.setattr(cloud.urllib.request, "urlopen",
+                        lambda url, timeout: io.BytesIO(json.dumps(transcript).encode()))
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "secret-key")
+    monkeypatch.setenv("AWS_S3_BUCKET", "bucket")
+    (tmp_path / "a.wav").write_bytes(b"audio a")
+    out = cloud.AwsTranscribe("aws_transcribe", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    assert calls == [("s3", "cp"), ("transcribe", "start-transcription-job"),
+                     ("transcribe", "get-transcription-job"), ("s3", "rm"),
+                     ("transcribe", "delete-transcription-job")]
+    assert out.turns == [Turn("spk_0", 0.0, 0.9), Turn("spk_1", 1.0, 1.5)]

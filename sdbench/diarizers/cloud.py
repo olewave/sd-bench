@@ -27,6 +27,7 @@ import hashlib
 import json
 import os
 import subprocess
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -87,6 +88,19 @@ def wait(fetch, state, done: str, failed: tuple[str, ...], timeout_s: float, eve
         if time.monotonic() > deadline:
             raise DiarizerError(f"job still {s!r} after {timeout_s} s")
         time.sleep(every_s)
+
+
+def aws(params: dict, *args: str) -> dict:
+    """One ``aws`` CLI call, JSON back. The CLI reads the AWS keys from the environment."""
+    region = params.get("region") or os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION")
+    if not region:
+        raise DiarizerError("no region. Set AWS_REGION in .sdbench.env")
+    r = subprocess.run(["aws", "--region", region, "--output", "json", *args], capture_output=True, text=True,
+                       check=False)
+    if r.returncode:
+        raise DiarizerError(f"aws {args[0]} {args[1]}: {r.stderr.strip()[:300]}")
+    out = r.stdout.strip()
+    return {} if not out else json.loads(out) if out[0] in "{[" else {"text": out}
 
 
 class CloudDiarizer(DiarizerAdapter):
@@ -418,3 +432,72 @@ class AzureSpeech(MaiTranscribe):
         if p.get("max_speakers"):
             o["max_speakers"] = int(p["max_speakers"])
         return o
+
+
+class AwsTranscribe(CloudDiarizer):
+    """Amazon Transcribe batch jobs with ``ShowSpeakerLabels``, driven through the ``aws`` CLI.
+
+    The audio goes to the recipe's S3 bucket, a job reads it, and both are deleted after the
+    transcript is fetched. The service needs a maximum speaker count, so it gets its own
+    limit, 30, which tells it nothing about a meeting.
+    """
+
+    key_envs = ("AWS_ACCESS_KEY_ID",)
+
+    def options(self) -> dict:
+        p = self.params
+        return {"language": p.get("language", "en-US"), "show_speaker_labels": True,
+                "max_speaker_labels": int(p.get("max_speaker_labels", 30))}
+
+    def aws(self, *args: str) -> dict:
+        return aws(self.params, *args)
+
+    def request(self, audio: bytes, options: dict) -> dict:
+        self.key()
+        bucket = self.params.get("bucket") or os.environ.get("AWS_S3_BUCKET")
+        if not bucket:
+            raise DiarizerError("no bucket. Set AWS_S3_BUCKET in .sdbench.env")
+        digest = hashlib.sha256(audio).hexdigest()[:24]
+        # Each recipe has its own prefix, so two recipes on the same meeting never delete each other's copy.
+        name, uri = f"sdbench-{digest}-{int(time.time())}", f"s3://{bucket}/sdbench/{self.name}/{digest}.wav"
+        with tempfile.NamedTemporaryFile(suffix=".wav") as f:
+            f.write(audio)
+            f.flush()
+            self.aws("s3", "cp", "--only-show-errors", f.name, uri)
+        try:
+            self.aws("transcribe", "start-transcription-job", "--transcription-job-name", name,
+                     "--language-code", options["language"], "--media-format", "wav",
+                     "--media", json.dumps({"MediaFileUri": uri}),
+                     "--settings", json.dumps({"ShowSpeakerLabels": options["show_speaker_labels"],
+                                               "MaxSpeakerLabels": options["max_speaker_labels"]}))
+            job = wait(lambda: self.aws("transcribe", "get-transcription-job", "--transcription-job-name", name),
+                       lambda r: r["TranscriptionJob"]["TranscriptionJobStatus"], "COMPLETED", ("FAILED",),
+                       self.params.get("timeout_s", 7200))
+            with urllib.request.urlopen(job["TranscriptionJob"]["Transcript"]["TranscriptFileUri"],
+                                        timeout=300) as r:
+                return json.loads(r.read())
+        finally:  # the audio and the job are not left on Amazon's side
+            for args in (("s3", "rm", "--only-show-errors", uri),
+                         ("transcribe", "delete-transcription-job", "--transcription-job-name", name)):
+                try:
+                    self.aws(*args)
+                except DiarizerError:
+                    pass
+
+    def words(self, response: dict) -> list[Turn]:
+        res = response["results"]
+        # Newer output puts the speaker on each item. Older output only lists it in speaker_labels.
+        by_start = {i["start_time"]: i["speaker_label"]
+                    for seg in (res.get("speaker_labels") or {}).get("segments") or []
+                    for i in seg.get("items") or []}
+        out = []
+        for i in res.get("items") or []:
+            spk = i.get("speaker_label") or by_start.get(i.get("start_time"))
+            if i.get("type") == "pronunciation" and spk:
+                out.append(Turn(spk, float(i["start_time"]), float(i["end_time"]),
+                                "".join(str(i["alternatives"][0].get("content", "")).split())))
+        return out
+
+    def turns(self, response: dict) -> list[Turn]:
+        return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
+                                self.params.get("max_gap_s", 0.2))
