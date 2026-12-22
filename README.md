@@ -47,7 +47,7 @@ reproducible from a single command.
   [DiariZen](https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md-v2) of BUT Speech@FIT ·
   [NVIDIA Nemotron 3 Diarization](https://huggingface.co/nvidia/Nemotron-3-Diarization) ·
   [pyannote community-1](https://huggingface.co/pyannote/speaker-diarization-community-1)
-- **Commercial APIs** run over plain HTTPS with no vendor SDK. The adapter
+- **Commercial APIs** run over plain HTTPS with no vendor SDK.
   [Deepgram Nova-3](https://deepgram.com/) has run on AMI dev and test, each on
   the headset mix and on the distant microphone.
 
