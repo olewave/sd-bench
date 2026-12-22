@@ -271,3 +271,11 @@ def test_assemblyai_uploads_then_polls_and_reads_milliseconds(tmp_path, monkeypa
     body = json.loads(sent[1][1])
     assert sent[0][1] == b"audio a" and body["audio_url"] == "https://cdn/u1" and body["speaker_labels"] is True
     assert out.turns == [Turn("A", 0.0, 0.9), Turn("B", 1.0, 1.5)]
+
+
+def test_azure_speech_sends_no_enhanced_mode(tmp_path, monkeypatch):
+    sent = _stub(monkeypatch, tmp_path, "AZURE_SPEECH_API_KEY", [MAI_RESPONSE])
+    monkeypatch.setenv("AZURE_SPEECH_ENDPOINT", "https://res.cognitiveservices.azure.com/")
+    out = cloud.AzureSpeech("azure_speech", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    assert b'"diarization": {"enabled": true}' in sent[0][1] and b"enhancedMode" not in sent[0][1]
+    assert out.turns == [Turn("spk0", 0.0, 0.9), Turn("spk1", 1.0, 1.5)]

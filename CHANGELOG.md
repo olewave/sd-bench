@@ -42,6 +42,11 @@
   carries a speaker. It ran on AMI dev and test, each on the headset mix and on
   the distant microphone, 68 requests on 22 December 2026. Its one setting,
   `max_gap_s`, is 0.4 s, chosen on dev.
+- **Azure Speech runs.** A new adapter, `azure_speech`, calls the fast
+  transcription endpoint MAI-Transcribe uses, with Azure's own model and
+  diarization on. It ran on AMI dev and test, each on the headset mix and on the
+  distant microphone, 68 requests on 22 December 2026. Its one setting,
+  `max_gap_s`, is 0.75 s, chosen on dev.
 
 ## 0.5.0, 17 December 2026
 

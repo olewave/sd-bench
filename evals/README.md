@@ -85,7 +85,7 @@ refuses to run without it.
 |---|---|
 | pyannote, nemotron | `<tool>/venv` |
 | diarizen | `<tool>/venv`, with its code checked out in `<tool>/repo` |
-| deepgram, gemini, mai_transcribe, elevenlabs, speechmatics, assemblyai | none, HTTPS from the shared venv. gemini also needs ffmpeg |
+| deepgram, gemini, mai_transcribe, elevenlabs, speechmatics, assemblyai, azure_speech | none, HTTPS from the shared venv. gemini also needs ffmpeg |
 
 ## Commercial endpoints
 
@@ -173,6 +173,7 @@ Read the upstream terms before you run a row commercially.
 | `elevenlabs` | a web API, called over HTTPS | the vendor's service | ElevenLabs' terms apply to every call. They bar using the service or its output to build a competing product, and name no ban on benchmarking |
 | `speechmatics` | a web API, called over HTTPS | the vendor's service | Speechmatics' terms apply to every call. They bar using it to build a competing product, and count performance results among confidential information |
 | `assemblyai` | a web API, called over HTTPS | the vendor's service | AssemblyAI's terms apply to every call. Section 2.4(f) bars competitive analysis and benchmarking, read on 22 December 2026 |
+| `azure_speech` | a web API, called over HTTPS | the vendor's service | Microsoft's terms for Azure apply to every call, the same as for `mai_transcribe` |
 
 ## Splits
 

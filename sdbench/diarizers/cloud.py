@@ -266,10 +266,11 @@ class MaiTranscribe(CloudDiarizer):
         diarization = {"enabled": True}
         if "max_speakers" in options:
             diarization["maxSpeakers"] = options["max_speakers"]
-        definition = {"locales": [options["language"]], "diarization": diarization,
-                      "enhancedMode": {"enabled": True, "model": options["model"],
-                                       "modelOptions": {"timestamps": "word",
-                                                        "transcribeStyle": options["transcribe_style"]}}}
+        definition = {"locales": [options["language"]], "diarization": diarization}
+        if options.get("model"):
+            definition["enhancedMode"] = {"enabled": True, "model": options["model"],
+                                          "modelOptions": {"timestamps": "word",
+                                                           "transcribeStyle": options["transcribe_style"]}}
         b = os.urandom(16).hex()
         body = (f'--{b}\r\nContent-Disposition: form-data; name="definition"\r\n'
                 f'Content-Type: application/json\r\n\r\n{json.dumps(definition)}\r\n'
@@ -406,3 +407,14 @@ class AssemblyAI(CloudDiarizer):
     def turns(self, response: dict) -> list[Turn]:
         return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
                                 self.params.get("max_gap_s", 0.2))
+
+
+class AzureSpeech(MaiTranscribe):
+    """Azure Speech's own model on the same fast transcription endpoint, with no ``enhancedMode``."""
+
+    def options(self) -> dict:
+        p = self.params
+        o = {"language": p.get("language", "en-US"), "api_version": p.get("api_version", "2025-10-15")}
+        if p.get("max_speakers"):
+            o["max_speakers"] = int(p["max_speakers"])
+        return o
