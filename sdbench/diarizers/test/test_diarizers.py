@@ -13,7 +13,7 @@ from sdbench import runner
 from sdbench.diarizers import cloud
 from sdbench.diarizers.base import DiarizerAdapter, DiarizerError, DiarizerOutput, turns_from_words
 from sdbench.diarizers.subprocess_diarizer import SubprocessDiarizer
-from sdbench.schema import Turn, dump_rttm
+from sdbench.schema import Turn, dump_rttm, load_rttm
 
 REF = {"m1": [Turn("A", 0, 10), Turn("B", 10, 20)], "m2": [Turn("A", 0, 20)]}
 
@@ -137,6 +137,10 @@ def test_a_paid_call_is_made_once_and_the_cap_holds(tmp_path, monkeypatch):
 
     first = dg.diarize(str(tmp_path / "a.wav"))
     assert first.turns == [Turn("spk0", 0.0, 0.9), Turn("spk1", 1.0, 1.5)]
+    assert [(w.speaker, w.word) for w in first.words] == [("spk0", "hi"), ("spk0", "there"), ("spk1", "hello")]
+    dump_rttm({"m1": first.turns + first.words}, tmp_path / "hyp.rttm")  # the words reach cpWER
+    assert load_rttm(tmp_path / "hyp.rttm", "LEXEME")["m1"] == first.words
+    assert load_rttm(tmp_path / "hyp.rttm")["m1"] == first.turns
     assert dg.diarize(str(tmp_path / "a.wav")).turns == first.turns
     assert len(calls) == 1                                   # the second answer came from the cache
     url, headers = calls[0]

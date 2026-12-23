@@ -89,6 +89,10 @@ class CloudDiarizer(DiarizerAdapter):
     def turns(self, response: dict) -> list[Turn]:
         raise NotImplementedError
 
+    def words(self, response: dict) -> list[Turn]:
+        """The words with their speakers, if the endpoint returns them."""
+        return []
+
     def diarize(self, audio_path: str) -> DiarizerOutput:
         with open(audio_path, "rb") as f:
             audio = f.read()
@@ -109,7 +113,7 @@ class CloudDiarizer(DiarizerAdapter):
             tmp = cached.with_name(f".{cached.name}.{os.getpid()}.tmp")
             tmp.write_text(json.dumps(response))
             os.replace(tmp, cached)  # a paid answer is never left half written
-        return DiarizerOutput(self.turns(response), {"cache_key": digest})
+        return DiarizerOutput(self.turns(response), {"cache_key": digest}, self.words(response))
 
 
 class Deepgram(CloudDiarizer):
@@ -138,8 +142,11 @@ class Deepgram(CloudDiarizer):
                     timeout_s=self.params.get("timeout_s", 900),
                     retries=self.params.get("retries", 5))
 
-    def turns(self, response: dict) -> list[Turn]:
+    def words(self, response: dict) -> list[Turn]:
         words = response["results"]["channels"][0]["alternatives"][0].get("words", [])
-        return turns_from_words([(f"spk{w['speaker']}", w["start"], w["end"])
-                                 for w in words if "speaker" in w],
+        return [Turn(f"spk{w['speaker']}", w["start"], w["end"], w["word"])
+                for w in words if "speaker" in w]
+
+    def turns(self, response: dict) -> list[Turn]:
+        return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
                                 self.params.get("max_gap_s", 0.25))

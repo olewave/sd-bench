@@ -52,11 +52,13 @@ def dump_rttm(recordings: dict[str, list[Turn]], path: str | Path) -> None:
 
     Written to a sibling and renamed, never truncated in place. A rescore can
     run while a sweep is writing, and it must see the previous file or the new
-    one, never a prefix of one.
+    one, never a prefix of one. A turn that carries a word is written as a
+    LEXEME line, the way the reference holds its words.
     """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     lines = [
+        f"LEXEME {rec} 1 {t.start:.3f} {t.end - t.start:.3f} {t.word} lex {t.speaker} <NA> <NA>\n" if t.word else
         f"SPEAKER {rec} 1 {t.start:.3f} {t.end - t.start:.3f} <NA> <NA> {t.speaker} <NA> <NA>\n"
         for rec in sorted(recordings)
         for t in sorted(recordings[rec], key=lambda t: (t.start, t.end, t.speaker))

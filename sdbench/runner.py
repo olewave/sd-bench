@@ -135,7 +135,7 @@ def cmd_run(args) -> int:
                              f"the first is {missing[0]}")
         out = get_adapter(recipe, recipe_dir).diarize_corpus(items)
         failed = [rec for rec in recordings if rec not in out]
-        dump_rttm({rec: o.turns for rec, o in out.items()}, cell_dir / "hyp.rttm")
+        dump_rttm({rec: o.turns + o.words for rec, o in out.items()}, cell_dir / "hyp.rttm")
 
     row, per = score_cell(ref, load_rttm(cell_dir / "hyp.rttm"), vocal, words,
                           load_rttm(cell_dir / "hyp.rttm", "LEXEME"))

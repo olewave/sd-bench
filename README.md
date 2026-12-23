@@ -47,9 +47,9 @@ reproducible from a single command.
   [DiariZen](https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md-v2) of BUT Speech@FIT ·
   [NVIDIA Nemotron 3 Diarization](https://huggingface.co/nvidia/Nemotron-3-Diarization) ·
   [pyannote community-1](https://huggingface.co/pyannote/speaker-diarization-community-1)
-- **Commercial APIs** run over plain HTTPS with no vendor SDK. The adapter
-  and a [Deepgram Nova-3](https://deepgram.com/) recipe are in place, and no
-  API is run yet.
+- **Commercial APIs** run over plain HTTPS with no vendor SDK.
+  [Deepgram Nova-3](https://deepgram.com/) has run on AMI dev and test, each on
+  the headset mix and on the distant microphone.
 
 **Results** will be on the
 [leaderboard](https://olewave.com/en/leaderboard/sd-bench).
@@ -305,8 +305,8 @@ of speakers.
 The roster is listed at the top. Every system on it has run on AMI dev and
 test, each on the headset mix and on the distant microphone, and is scored
 against the reference that ships here. Their numbers go on the leaderboard
-with the first snapshot. No commercial API is run yet. The Deepgram adapter is
-written against the public API reference and tested with the network stubbed.
+with the first snapshot. Deepgram Nova-3 is the first commercial API to run,
+on 22 December 2026, and its answers are what the endpoint returned that day.
 
 **Olign gives accurate and cost-effective forced alignment and ASR with
 timestamps**, and it gave this reference its word times. It is a hosted

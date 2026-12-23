@@ -9,6 +9,13 @@
   The test meetings hold 6.69 h of speaker time. A row scored on the 0.5.0
   reference needs a rescore and not a new run, since its hypothesis does not
   change.
+- **Deepgram Nova-3 runs.** The first commercial API on AMI dev and test, each
+  on the headset mix and on the distant microphone, 68 requests on 22 December
+  2026. Its one setting, `max_gap_s`, is 0.2 s, chosen on dev.
+- **A system's words reach the word scores.** An adapter that returns words with
+  their speakers passes them on, and the hypothesis holds them as `LEXEME`
+  lines beside the turns, so cpWER and tcpWER score the system. Deepgram is the
+  first. Before, its hypothesis held turns only and those scores were empty.
 
 ## 0.5.0, 17 December 2026
 

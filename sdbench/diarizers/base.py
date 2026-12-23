@@ -38,6 +38,9 @@ class DiarizerOutput:
     turns: list[Turn] = field(default_factory=list)
     #: facts about the call worth keeping beside the turns, such as the cache key
     meta: dict = field(default_factory=dict)
+    #: the words, each with its speaker, for cpWER and tcpWER. Empty for a
+    #: system that returns only turns
+    words: list[Turn] = field(default_factory=list)
 
 
 class DiarizerAdapter(ABC):

@@ -37,7 +37,7 @@ STATEMENT = ("To the best of my knowledge these answers are true for the version
 #: files data_use.yaml, so the list only shrinks.
 NO_STATEMENT = {
     # evals/diarizers
-    "deepgram", "diarizen", "nemotron", "pyannote",
+    "diarizen", "nemotron", "pyannote",
 }
 
 
