@@ -44,6 +44,14 @@ installs, and exits non-zero when any job fails, lint included. Tests that
 need an optional dependency or a staged corpus skip themselves, so the jobs
 pass on a clean runner.
 
+A pull request from outside Olewave that adds or updates a row also meets a
+bot. The `pr-checklist` workflow runs `tools/check_pr.py` from `main`, never
+the pull request's code. It reads the description and keeps one comment that
+lists what is missing, an unticked box, a scored cell with no score or a
+Hugging Face model with no pinned `revision`. Until nothing is missing, the
+pull request carries the `waiting-on-maker` label, and the `stale` workflow
+closes it after 21 days with the label and no change.
+
 One test compares the DER here with `pyannote.metrics` on random recordings.
 It skips unless that package is installed. Run it when you touch the scorer.
 
