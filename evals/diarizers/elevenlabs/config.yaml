@@ -1,0 +1,29 @@
+# ElevenLabs Scribe v3. TRACK 1, COMMERCIAL.
+#
+# The speech-to-text endpoint with diarize on. Each word comes back with a
+# speaker_id, and Track 1 joins the words into turns. Spacing and audio events
+# are dropped.
+#
+# CREDENTIAL: ELEVENLABS_STT_API_KEY (or ELEVENLABS_API_KEY), from the
+# environment or .sdbench.env (gitignored). Never put a key in this file. It is
+# tracked and public. https://elevenlabs.io/docs/api-reference/speech-to-text/convert
+#
+# NOT REPRODUCIBLE THE WAY AN OPEN CHECKPOINT IS. See the Deepgram recipe for why
+# `access: commercial` is declared here.
+#
+# NO SPEAKER COUNT IS SENT. num_speakers is left unset, so the model decides.
+name: elevenlabs
+adapter: elevenlabs
+access: commercial
+version: "scribe_v3"
+params:
+  model: scribe_v3
+  language: en
+  timeout_s: 1800
+  # THE ROW'S ONE SETTING, as in the Deepgram recipe. Chosen by a sweep on AMI dev
+  # from 0 to 2 s.
+  max_gap_s: 0.5
+  retries: 5
+  cache: true
+  # Uncomment to cap spend while testing a new key.
+  # max_calls: 2

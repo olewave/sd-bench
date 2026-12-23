@@ -49,8 +49,9 @@ reproducible from a single command.
   [pyannote community-1](https://huggingface.co/pyannote/speaker-diarization-community-1)
 - **Commercial APIs** run over plain HTTPS with no vendor SDK.
   [Deepgram Nova-3](https://deepgram.com/),
-  [Gemini Transcribe 1](https://ai.google.dev/gemini-api/docs/speech-to-text) and
-  [MAI-Transcribe 2.5](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/mai-transcribe)
+  [Gemini Transcribe 1](https://ai.google.dev/gemini-api/docs/speech-to-text),
+  [MAI-Transcribe 2.5](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/mai-transcribe) and
+  [ElevenLabs Scribe v3](https://elevenlabs.io/speech-to-text)
   have run on AMI dev and test, each on the headset mix and on the distant
   microphone.
 
@@ -309,8 +310,8 @@ The roster is listed at the top. Every system on it has run on AMI dev and
 test, each on the headset mix and on the distant microphone, and is scored
 against the reference that ships here. Their numbers go on the leaderboard
 with the first snapshot. Deepgram Nova-3, Gemini Transcribe 1 and MAI-Transcribe
-2.5 are the first commercial APIs to run, on 22 December 2026, and their answers are what each
-endpoint returned that day.
+2.5 are the first commercial APIs to run, on 22 December 2026. ElevenLabs Scribe
+v3 ran on 22 December 2026. Each answer is what its endpoint returned that day.
 
 **Olign gives accurate and cost-effective forced alignment and ASR with
 timestamps**, and it gave this reference its word times. It is a hosted

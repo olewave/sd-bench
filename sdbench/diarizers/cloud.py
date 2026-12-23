@@ -63,6 +63,17 @@ def post(url: str, data: bytes | None, headers: dict[str, str], timeout_s: float
     raise DiarizerError("no attempt made")
 
 
+def multipart(fields: dict[str, str], file_field: str, audio: bytes,
+              content_type: str = "audio/wav") -> tuple[bytes, str]:
+    """A multipart/form-data body with text fields and one audio file, and its Content-Type."""
+    b = os.urandom(16).hex()
+    head = "".join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'
+                   for k, v in fields.items())
+    head += (f'--{b}\r\nContent-Disposition: form-data; name="{file_field}"; filename="audio"\r\n'
+             f"Content-Type: {content_type}\r\n\r\n")
+    return head.encode() + audio + f"\r\n--{b}--\r\n".encode(), f"multipart/form-data; boundary={b}"
+
+
 class CloudDiarizer(DiarizerAdapter):
     """Cache, spend cap and credentials, shared by every endpoint."""
 
@@ -264,6 +275,38 @@ class MaiTranscribe(CloudDiarizer):
                 out.append(Turn(f"spk{ph['speaker']}", start, start + w["durationMilliseconds"] / 1000,
                                 "".join(str(w.get("text", "")).split())))
         return sorted(out, key=lambda t: t.start)
+
+    def turns(self, response: dict) -> list[Turn]:
+        return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
+                                self.params.get("max_gap_s", 0.2))
+
+
+class ElevenLabs(CloudDiarizer):
+    """ElevenLabs Scribe with ``diarize=true``. Each word carries a ``speaker_id``.
+
+    The word list also holds spacing and audio events, which are dropped. No speaker count
+    is sent, so the model decides it. A request holds up to 5 GB and 15 hours.
+    """
+
+    key_envs = ("ELEVENLABS_STT_API_KEY", "ELEVENLABS_API_KEY")
+
+    def options(self) -> dict:
+        p = self.params
+        return {"model": p.get("model", "scribe_v3"), "language": p.get("language", "en"),
+                "diarize": "true", "timestamps_granularity": "word", "tag_audio_events": "false"}
+
+    def request(self, audio: bytes, options: dict) -> dict:
+        fields = {"model_id": options["model"], "language_code": options["language"],
+                  **{k: options[k] for k in ("diarize", "timestamps_granularity", "tag_audio_events")}}
+        body, ctype = multipart(fields, "file", audio)
+        return post("https://api.elevenlabs.io/v1/speech-to-text", body,
+                    {"xi-api-key": self.key(), "Content-Type": ctype},
+                    timeout_s=self.params.get("timeout_s", 1800), retries=self.params.get("retries", 5))
+
+    def words(self, response: dict) -> list[Turn]:
+        return [Turn(w["speaker_id"], w["start"], w["end"], "".join(str(w.get("text", "")).split()))
+                for w in response.get("words") or []
+                if (w.get("type") or "word") == "word" and w.get("speaker_id") is not None]
 
     def turns(self, response: dict) -> list[Turn]:
         return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
