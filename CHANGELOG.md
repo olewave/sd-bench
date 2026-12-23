@@ -47,6 +47,11 @@
   diarization on. It ran on AMI dev and test, each on the headset mix and on the
   distant microphone, 68 requests on 22 December 2026. Its one setting,
   `max_gap_s`, is 0.75 s, chosen on dev.
+- **Amazon Transcribe runs.** A new adapter, `aws_transcribe`, runs an Amazon
+  Transcribe batch job with `ShowSpeakerLabels` through the aws CLI, from an S3
+  copy deleted afterwards. It ran on AMI dev and test, each on the headset mix
+  and on the distant microphone, 68 requests on 22 December 2026. Its one
+  setting, `max_gap_s`, is 0.25 s, chosen on dev.
 
 ## 0.5.0, 17 December 2026
 

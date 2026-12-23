@@ -1,0 +1,31 @@
+# Amazon Transcribe. TRACK 1, COMMERCIAL.
+#
+# A batch job with ShowSpeakerLabels on, driven through the aws CLI. The audio
+# is copied to an S3 bucket for the job and deleted with the job afterwards.
+# Each word comes back with a speaker label, and Track 1 joins the words.
+#
+# CREDENTIAL: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION and
+# AWS_S3_BUCKET, from the environment or .sdbench.env (gitignored). Never put a
+# key in this file. It is tracked and public.
+# https://docs.aws.amazon.com/transcribe/latest/dg/diarization.html
+#
+# NOT REPRODUCIBLE THE WAY AN OPEN CHECKPOINT IS. See the Deepgram recipe for why
+# `access: commercial` is declared here.
+#
+# THE SERVICE NEEDS A MAXIMUM SPEAKER COUNT. It gets its own limit, 30, which
+# tells it nothing about a meeting.
+name: aws_transcribe
+adapter: aws_transcribe
+access: commercial
+version: "Amazon Transcribe batch, en-US"
+params:
+  language: en-US
+  max_speaker_labels: 30
+  timeout_s: 7200
+  # THE ROW'S ONE SETTING, as in the Deepgram recipe. Chosen by a sweep on AMI dev
+  # from 0 to 2 s.
+  max_gap_s: 0.25
+  retries: 5
+  cache: true
+  # Uncomment to cap spend while testing a new key.
+  # max_calls: 2

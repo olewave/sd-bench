@@ -26,6 +26,7 @@ _REGISTRY = {
     "speechmatics": "sdbench.diarizers.cloud:Speechmatics",
     "assemblyai": "sdbench.diarizers.cloud:AssemblyAI",
     "azure_speech": "sdbench.diarizers.cloud:AzureSpeech",
+    "aws_transcribe": "sdbench.diarizers.cloud:AwsTranscribe",
 }
 
 
