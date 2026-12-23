@@ -311,3 +311,28 @@ def test_aws_transcribe_cleans_up_and_reads_speaker_segments(tmp_path, monkeypat
                      ("transcribe", "get-transcription-job"), ("s3", "rm"),
                      ("transcribe", "delete-transcription-job")]
     assert out.turns == [Turn("spk_0", 0.0, 0.9), Turn("spk_1", 1.0, 1.5)]
+
+
+def test_zoom_sends_a_presigned_link_and_gives_words_their_segment_speaker(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_aws(params, *args):
+        calls.append(args[:2])
+        return {"text": "https://bucket.s3/x.wav?sig"} if args[1] == "presign" else {}
+
+    monkeypatch.setattr(cloud, "aws", fake_aws)
+    monkeypatch.setenv("AWS_S3_BUCKET", "bucket")
+    seg = lambda spk, words: {"speaker": spk, "words": [{"word": w, "start": s, "end": e} for w, s, e in words]}
+    sent = _stub(monkeypatch, tmp_path, "ZOOM_API_KEY", [{"result": {"segments": [
+        seg("Speaker 1", [("hi", 0.0, 0.4), ("there", 0.5, 0.9)]), seg("", [("uh", 0.9, 1.0)]),
+        seg("Speaker 2", [("hello", 1.0, 1.5)])]}}])
+    out = cloud.ZoomScribe("zoom_scribe", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    body = json.loads(sent[0][1])
+    assert body["file"] == "https://bucket.s3/x.wav?sig" and body["config"]["diarization"] is True
+    assert calls == [("s3", "cp"), ("s3", "presign"), ("s3", "rm")]
+    assert out.turns == [Turn("Speaker 1", 0.0, 0.9), Turn("Speaker 2", 1.0, 1.5)]
+
+def test_a_speaker_label_with_a_space_stays_one_rttm_field(tmp_path):
+    dump_rttm({"m1": [Turn("Speaker 1", 0.0, 0.9), Turn("Speaker 2", 1.0, 1.5, "hello there")]}, tmp_path / "h.rttm")
+    assert load_rttm(tmp_path / "h.rttm")["m1"] == [Turn("Speaker_1", 0.0, 0.9)]
+    assert load_rttm(tmp_path / "h.rttm", "LEXEME")["m1"] == [Turn("Speaker_2", 1.0, 1.5, "hello_there")]

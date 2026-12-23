@@ -1,0 +1,31 @@
+# Zoom Scribe Pro. TRACK 1, COMMERCIAL.
+#
+# Fast mode with diarization on. Fast mode reads the audio from a URL, so the
+# WAV goes to an S3 bucket behind a link that lasts an hour, and is deleted
+# after the answer. Speakers come back on segments, so each word takes its
+# segment's speaker, and Track 1 joins the words into turns.
+#
+# CREDENTIAL: ZOOM_STT_API_KEY (or ZOOM_API_KEY), plus AWS_ACCESS_KEY_ID,
+# AWS_SECRET_ACCESS_KEY, AWS_REGION and AWS_S3_BUCKET for the link, from the
+# environment or .sdbench.env (gitignored). Never put a key in this file. It is
+# tracked and public. https://developers.zoom.us/docs/ai-services/scribe/fast-mode/
+#
+# NOT REPRODUCIBLE THE WAY AN OPEN CHECKPOINT IS. See the Deepgram recipe for why
+# `access: commercial` is declared here.
+#
+# NO SPEAKER COUNT IS SENT. Zoom documents none.
+name: zoom_scribe
+adapter: zoom_scribe
+access: commercial
+version: "zoom-scribe-en-pro, fast mode"
+params:
+  model: zoom-scribe-en-pro
+  language: en-US
+  timeout_s: 1800
+  # THE ROW'S ONE SETTING, as in the Deepgram recipe. Chosen by a sweep on AMI dev
+  # from 0 to 2 s.
+  max_gap_s: 0.5
+  retries: 5
+  cache: true
+  # Uncomment to cap spend while testing a new key.
+  # max_calls: 2

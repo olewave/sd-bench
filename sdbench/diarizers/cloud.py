@@ -501,3 +501,49 @@ class AwsTranscribe(CloudDiarizer):
     def turns(self, response: dict) -> list[Turn]:
         return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
                                 self.params.get("max_gap_s", 0.2))
+
+
+class ZoomScribe(CloudDiarizer):
+    """Zoom Scribe in fast mode with ``diarization`` on. Speakers come on segments, so each word takes its segment's.
+
+    Fast mode reads the audio from a URL, up to 2 hours and 300 MB. The WAV goes to the
+    recipe's S3 bucket behind a link that lasts an hour, and is deleted after the answer.
+    """
+
+    key_envs = ("ZOOM_STT_API_KEY", "ZOOM_API_KEY")
+    url = "https://api.zoom.us/v2/aiservices/scribe/transcribe"
+
+    def options(self) -> dict:
+        p = self.params
+        return {"model": p.get("model", "zoom-scribe-en-pro"), "language": p.get("language", "en-US"),
+                "diarization": True, "word_time_offsets": True}
+
+    def request(self, audio: bytes, options: dict) -> dict:
+        key = self.key()
+        bucket = self.params.get("bucket") or os.environ.get("AWS_S3_BUCKET")
+        if not bucket:
+            raise DiarizerError("no bucket. Set AWS_S3_BUCKET in .sdbench.env")
+        uri = f"s3://{bucket}/sdbench/{self.name}/{hashlib.sha256(audio).hexdigest()[:24]}.wav"
+        with tempfile.NamedTemporaryFile(suffix=".wav") as f:
+            f.write(audio)
+            f.flush()
+            aws(self.params, "s3", "cp", "--only-show-errors", f.name, uri)
+        try:
+            link = aws(self.params, "s3", "presign", uri, "--expires-in", "3600")["text"]
+            return post(self.url, json.dumps({"file": link, "config": options}).encode(),
+                        {"x-api-key": key, "Content-Type": "application/json"},
+                        timeout_s=self.params.get("timeout_s", 1800), retries=self.params.get("retries", 5))
+        finally:  # the audio is not left in the bucket
+            try:
+                aws(self.params, "s3", "rm", "--only-show-errors", uri)
+            except DiarizerError:
+                pass
+
+    def words(self, response: dict) -> list[Turn]:
+        return [Turn(seg["speaker"], float(w["start"]), float(w["end"]), "".join(str(w.get("word", "")).split()))
+                for seg in (response.get("result") or {}).get("segments") or [] if seg.get("speaker")
+                for w in seg.get("words") or []]
+
+    def turns(self, response: dict) -> list[Turn]:
+        return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
+                                self.params.get("max_gap_s", 0.2))

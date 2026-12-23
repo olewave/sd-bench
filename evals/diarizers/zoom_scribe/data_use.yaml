@@ -1,0 +1,30 @@
+system: "Zoom Scribe Pro"
+version: "zoom-scribe-en-pro, fast mode"
+maker: "Zoom"
+filled_by: "Wei Chu (@weiwchu), Olewave, from Zoom's public pages, until Zoom files its own"
+date: "2026-12-22"
+
+# Zoom says only that its models are "trained on diverse datasets", and names
+# no corpus. Its posts cite its rank on public leaderboards, among them the
+# Open ASR Leaderboard, which scores AMI, and don't say whether those scores
+# chose anything. No page names AMI or says test sets were kept out, so every
+# answer is "not disclosed".
+sources:
+  product: "https://www.zoom.com/en/products/ai-services/scribe-api/"
+  research: "https://www.zoom.com/en/ai-research/three-benchmarks-scribe-pro-leads-voice-ai-accuracy/"
+  docs: "https://developers.zoom.us/docs/ai-services/scribe/speech-configuration/"
+  recipe: "https://github.com/olewave/sd-bench/blob/main/evals/diarizers/zoom_scribe/config.yaml"
+
+datasets:
+  en/ami: {answer: "not disclosed"}
+
+settings_chosen:
+  - setting: max_gap_s, the longest pause that joins two words into one turn
+    value: "0.5"
+    chosen_on: [en/ami/dev]
+    score: "mean DER of the headset and distant dev cells, no collar, swept from 0 to 2 s"
+    source: recipe
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.
