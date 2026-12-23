@@ -1,0 +1,29 @@
+# Speechmatics Enhanced. TRACK 1, COMMERCIAL.
+#
+# A batch job with diarization set to speaker. Each word comes back with a
+# speaker, S1, S2 and so on, and Track 1 joins the words into turns. Words the
+# service marks UU, speaker unknown, are dropped.
+#
+# CREDENTIAL: SPEECHMATICS_STT_API_KEY (or SPEECHMATICS_API_KEY), from the
+# environment or .sdbench.env (gitignored). Never put a key in this file. It is
+# tracked and public. https://docs.speechmatics.com/speech-to-text/features/diarization
+#
+# NOT REPRODUCIBLE THE WAY AN OPEN CHECKPOINT IS. See the Deepgram recipe for why
+# `access: commercial` is declared here.
+#
+# NO SPEAKER COUNT IS SENT. speaker_sensitivity keeps its default.
+name: speechmatics
+adapter: speechmatics
+access: commercial
+version: "operating point enhanced, batch API v2"
+params:
+  operating_point: enhanced
+  language: en
+  timeout_s: 7200
+  # THE ROW'S ONE SETTING, as in the Deepgram recipe. Chosen by a sweep on AMI dev
+  # from 0 to 2 s.
+  max_gap_s: 0.2
+  retries: 5
+  cache: true
+  # Uncomment to cap spend while testing a new key.
+  # max_calls: 2
