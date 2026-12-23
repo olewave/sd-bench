@@ -1,0 +1,39 @@
+system: "NVIDIA Nemotron 3"
+version: "nvidia/Nemotron-3-Diarization at 52a43267, offline setting"
+maker: "NVIDIA"
+filled_by: "Wei Chu (@weiwchu), Olewave, from NVIDIA's model card and paper, until NVIDIA files its own"
+date: "2026-12-22"
+
+# The card's training table lists "AMI Meeting Corpus | English | Train and
+# development; force-aligned" among real conversations, and AMI's individual
+# headsets, train and development, among the data for simulated mixtures. Its
+# evaluation table scores AMI test, 16 recordings on each of MHM and SDM.
+sources:
+  model_card: "https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/52a432672732425e4c19765b9fec9b5810e6f4ba/README.md"
+  paper: "https://arxiv.org/abs/2611.12246"
+  code: "https://github.com/NVIDIA-NeMo/Speech"
+
+datasets:
+  en/ami:
+    train:
+      answer: "yes"
+      source: model_card
+      files: "the AMI train meetings, read as all of train.list, as real recordings and in simulated mixtures"
+    dev:
+      answer: "yes"
+      source: model_card
+      files: "the AMI development meetings, read as all of dev.list, as real recordings and in simulated mixtures"
+    test_training:
+      answer: "no"
+      source: model_card
+      note: "The card lists train and development only."
+    test_tuning:
+      answer: "no"
+      source: paper
+      note: "The card reports AMI test scores as evaluation. The paper doesn't say how checkpoints or settings were chosen."
+
+settings_chosen: []
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.

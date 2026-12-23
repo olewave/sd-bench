@@ -35,10 +35,7 @@ STATEMENT = ("To the best of my knowledge these answers are true for the version
 #: Row folders without a maker's statement: rows Olewave adds for a maker that files
 #: none. Their answers rest on Olewave's review alone. Remove a name when its maker
 #: files data_use.yaml, so the list only shrinks.
-NO_STATEMENT = {
-    # evals/diarizers
-    "diarizen", "nemotron", "pyannote",
-}
+NO_STATEMENT: set[str] = set()  # row folder names under evals/diarizers
 
 
 def _answer(v):

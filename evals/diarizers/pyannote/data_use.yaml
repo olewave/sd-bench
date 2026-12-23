@@ -1,0 +1,40 @@
+system: "pyannote"
+version: "speaker-diarization-community-1 at 3533c8cf, pyannote.audio 4.2.0"
+maker: "pyannote"
+filled_by: "Wei Chu (@weiwchu), Olewave, from pyannote's public model cards and paper, until pyannote files its own"
+date: "2026-12-22"
+
+# The pipeline has three trained parts. The segmentation model is
+# pyannote/segmentation-3.0, whose card lists "the training sets of" nine
+# corpora, AMI among them. The speaker embedding is WeSpeaker ResNet34 on
+# VoxCeleb, and the PLDA is BUT's, on VoxCeleb2 dev data (the same two files
+# ship in DiariZen's model repository with that README). No source names the
+# AMI partition, so "the training set" is read as train.list.
+sources:
+  model_card: "https://huggingface.co/pyannote/speaker-diarization-community-1/tree/3533c8cf8e369892e6b79ff1bf80f7b0286a54ee"
+  segmentation_card: "https://huggingface.co/pyannote/segmentation-3.0"
+  paper: "https://arxiv.org/abs/2310.13025"
+  plda_readme: "https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md-v2/tree/027b3e221b9d81dce2be794084f1dbd3ba2da403"
+
+datasets:
+  en/ami:
+    train:
+      answer: "yes"
+      source: segmentation_card
+      files: "the AMI training set, read as all of train.list"
+      note: "The segmentation-3.0 card says it was trained on the combination of the training sets of AISHELL, AliMeeting, AMI, AVA-AVD, DIHARD, Ego4D, MSDWild, REPERE and VoxConverse."
+    dev:
+      answer: "no"
+      source: paper
+      note: "The paper uses the training subset of each corpus with an official split. The embedding and the PLDA were trained on VoxCeleb."
+    test_training: {answer: "no", source: paper}
+    test_tuning:
+      answer: "no"
+      source: model_card
+      note: "No source says how the clustering settings, threshold 0.6, Fa 0.07 and Fb 0.8, were chosen."
+
+settings_chosen: []
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.
