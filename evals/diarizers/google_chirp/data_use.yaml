@@ -1,0 +1,26 @@
+system: "Google Chirp 3"
+version: "chirp_3, Speech-to-Text v2"
+maker: "Google Cloud"
+filled_by: "Wei Chu (@weiwchu), Olewave, from Google's public pages, until Google files its own"
+date: "2026-12-22"
+
+# Google says Chirp 3 was "built using self-supervised training on millions of
+# hours of audio and 28 billion sentences of text", and names no corpus. The
+# 2023 USM paper scores an earlier model on SpeechStew, which holds AMI, and
+# names no AMI split. No page says whether AMI was in Chirp 3's training or
+# test sets were kept out, so every answer is "not disclosed". The row has not
+# run yet, so no setting has been chosen. max_gap_s is chosen on AMI dev when
+# it runs, and listed here then.
+sources:
+  model_page: "https://docs.cloud.google.com/speech-to-text/v2/docs/chirp_3-model"
+  product: "https://cloud.google.com/speech-to-text"
+  usm_paper: "https://arxiv.org/abs/2303.01037"
+
+datasets:
+  en/ami: {answer: "not disclosed"}
+
+settings_chosen: []
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.

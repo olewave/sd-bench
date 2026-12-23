@@ -547,3 +547,63 @@ class ZoomScribe(CloudDiarizer):
     def turns(self, response: dict) -> list[Turn]:
         return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
                                 self.params.get("max_gap_s", 0.2))
+
+
+class GoogleChirp(CloudDiarizer):
+    """Google Cloud Speech-to-Text v2, Chirp 3 in a batch job with ``diarizationConfig``. Each word carries a speaker label.
+
+    A whole meeting is read from Cloud Storage, so the WAV goes to the recipe's bucket first
+    and is deleted after the answer. v2 takes an OAuth bearer token, not an API key.
+    """
+
+    # ponytail: a bearer token from `gcloud auth print-access-token` lasts an hour. Mint
+    # tokens from a service account key if a sweep outlives one.
+    key_envs = ("GOOGLE_STT_ACCESS_TOKEN",)
+
+    def options(self) -> dict:
+        p = self.params
+        return {"model": p.get("model", "chirp_3"), "language": p.get("language", "en-US"),
+                "location": p.get("location", "us"), "diarization": True}
+
+    def request(self, audio: bytes, options: dict) -> dict:
+        project = self.params.get("project_id") or os.environ.get("GOOGLE_STT_PROJECT_ID")
+        bucket = self.params.get("bucket") or os.environ.get("GOOGLE_STT_BUCKET")
+        if not project or not bucket:
+            raise DiarizerError("Set GOOGLE_STT_PROJECT_ID and GOOGLE_STT_BUCKET in .sdbench.env")
+        auth = {"Authorization": f"Bearer {self.key()}"}
+        retries, loc = self.params.get("retries", 5), options["location"]
+        name = f"sdbench/{self.name}/{hashlib.sha256(audio).hexdigest()[:24]}.wav"
+        post(f"https://storage.googleapis.com/upload/storage/v1/b/{bucket}/o?uploadType=media&name="
+             + urllib.parse.quote(name, safe=""), audio, {**auth, "Content-Type": "audio/wav"},
+             timeout_s=900, retries=retries)
+        uri, host = f"gs://{bucket}/{name}", f"https://{loc}-speech.googleapis.com/v2"
+        try:
+            body = {"config": {"autoDecodingConfig": {}, "languageCodes": [options["language"]],
+                               "model": options["model"],
+                               "features": {"enableWordTimeOffsets": True, "diarizationConfig": {}}},
+                    "files": [{"uri": uri}], "recognitionOutputConfig": {"inlineResponseConfig": {}}}
+            op = post(f"{host}/projects/{project}/locations/{loc}/recognizers/_:batchRecognize",
+                      json.dumps(body).encode(), {**auth, "Content-Type": "application/json"},
+                      timeout_s=300, retries=retries)
+            op = wait(lambda: post(f"{host}/{op['name']}", None, auth, timeout_s=300, retries=retries,
+                                   method="GET"),
+                      lambda r: "error" if r.get("error") else "done" if r.get("done") else "running",
+                      "done", ("error",), self.params.get("timeout_s", 7200))
+            return op["response"]["results"][uri]
+        finally:  # the audio is not left in the bucket
+            try:
+                post(f"https://storage.googleapis.com/storage/v1/b/{bucket}/o/" + urllib.parse.quote(name, safe=""),
+                     None, auth, timeout_s=60, retries=1, method="DELETE")
+            except (DiarizerError, json.JSONDecodeError):
+                pass
+
+    def words(self, response: dict) -> list[Turn]:
+        sec = lambda t: float(str(t or "0s").rstrip("s"))
+        return [Turn(w["speakerLabel"], sec(w.get("startOffset")), sec(w.get("endOffset")),
+                     "".join(str(w.get("word", "")).split()))
+                for res in (response.get("transcript") or {}).get("results") or []
+                for w in (res.get("alternatives") or [{}])[0].get("words") or [] if w.get("speakerLabel")]
+
+    def turns(self, response: dict) -> list[Turn]:
+        return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
+                                self.params.get("max_gap_s", 0.2))
