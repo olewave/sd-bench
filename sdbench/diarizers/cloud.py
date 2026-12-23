@@ -18,11 +18,17 @@ a key out of a tracked config, even if one is written there.
 
 ``max_calls`` CAPS A RECIPE WHILE A KEY IS BEING TRIED. ``max_calls: 0`` allows
 no call at all, so a cached cell replays with no risk of a bill.
+
+EACH PAID CALL'S TIME IS KEPT, as in FA-Bench. Beside each answer,
+``cache/timing/<key>.json`` holds when the call started, its wall time, and how
+much of that was retry backoff and the sleep between polls of a batch job. The
+answer itself is the vendor's JSON as returned, untouched.
 """
 
 from __future__ import annotations
 
 import base64
+import datetime
 import hashlib
 import json
 import os
@@ -39,6 +45,15 @@ from sdbench.schema import Turn
 #: Worth another try. 408 request timeout, 429 rate limit, 5xx server side.
 RETRY_STATUS = frozenset({408, 429, 500, 502, 503, 504})
 
+#: What one paid call did, reset before it and saved beside its answer.
+# ponytail: one module-level dict, right while a recipe sends its meetings one at a time.
+# Make it thread-local, as FA-Bench's is, if calls ever run in parallel within a process.
+STATS: dict = {}
+
+
+def bump(key: str, by: float = 1) -> None:
+    STATS[key] = STATS.get(key, 0) + by
+
 
 def post(url: str, data: bytes | None, headers: dict[str, str], timeout_s: float, retries: int,
          method: str = "POST") -> dict:
@@ -46,10 +61,10 @@ def post(url: str, data: bytes | None, headers: dict[str, str], timeout_s: float
 
     A 400 or a 401 is never retried. Retrying those burns money for nothing.
     """
-    # ponytail: bare retry, no Retry-After, no jitter, no per-call latency. Port
-    # fabench/timestamp_asrs/cloud/http.py when a second vendor lands or the
-    # board reports latency.
+    # ponytail: bare retry, no Retry-After, no jitter. Port the rest of
+    # fabench/timestamp_asrs/cloud/http.py if a vendor starts sending Retry-After.
     for attempt in range(retries + 1):
+        bump("http_requests")
         try:
             req = urllib.request.Request(url, data=data, headers=headers, method=method)
             with urllib.request.urlopen(req, timeout=timeout_s) as r:
@@ -60,6 +75,8 @@ def post(url: str, data: bytes | None, headers: dict[str, str], timeout_s: float
         except (urllib.error.URLError, TimeoutError) as e:
             if attempt == retries:
                 raise DiarizerError(f"{type(e).__name__}: {e}") from e
+        bump("retries")
+        bump("backoff_s", min(60, 2 ** attempt))
         time.sleep(min(60, 2 ** attempt))
     raise DiarizerError("no attempt made")
 
@@ -87,6 +104,8 @@ def wait(fetch, state, done: str, failed: tuple[str, ...], timeout_s: float, eve
             raise DiarizerError(f"job {s}: {json.dumps(r)[:300]}")
         if time.monotonic() > deadline:
             raise DiarizerError(f"job still {s!r} after {timeout_s} s")
+        bump("polls")
+        bump("poll_sleep_s", every_s)
         time.sleep(every_s)
 
 
@@ -95,6 +114,7 @@ def aws(params: dict, *args: str) -> dict:
     region = params.get("region") or os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION")
     if not region:
         raise DiarizerError("no region. Set AWS_REGION in .sdbench.env")
+    bump("aws_cli_calls")
     r = subprocess.run(["aws", "--region", region, "--output", "json", *args], capture_output=True, text=True,
                        check=False)
     if r.returncode:
@@ -151,11 +171,16 @@ class CloudDiarizer(DiarizerAdapter):
             if cap is not None and self._calls >= cap:
                 raise DiarizerError(f"max_calls: {cap} reached, no call made")
             self._calls += 1
+            STATS.clear()
+            started, t0 = datetime.datetime.now(datetime.UTC), time.monotonic()
             response = self.request(audio, options)
-            cached.parent.mkdir(parents=True, exist_ok=True)
-            tmp = cached.with_name(f".{cached.name}.{os.getpid()}.tmp")
-            tmp.write_text(json.dumps(response))
-            os.replace(tmp, cached)  # a paid answer is never left half written
+            timing = {"started_utc": started.isoformat(timespec="seconds"),
+                      "wall_s": round(time.monotonic() - t0, 3), "audio_bytes": len(audio), **STATS}
+            for path, body in ((cached, response), (cached.parent / "timing" / cached.name, timing)):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+                tmp.write_text(json.dumps(body))
+                os.replace(tmp, path)  # a paid answer is never left half written
         return DiarizerOutput(self.turns(response), {"cache_key": digest}, self.words(response))
 
 
@@ -228,6 +253,8 @@ class Gemini(CloudDiarizer):
         while r.get("status") in ("queued", "in_progress") and r.get("id"):
             if time.monotonic() > deadline:
                 raise DiarizerError(f"still {r['status']} after {timeout_s} s")
+            bump("polls")
+            bump("poll_sleep_s", 5)
             time.sleep(5)
             r = post(f"{self.url}/{r['id']}", None, headers, timeout_s=timeout_s, retries=retries,
                      method="GET")

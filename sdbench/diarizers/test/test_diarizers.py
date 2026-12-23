@@ -353,3 +353,15 @@ def test_a_speaker_label_with_a_space_stays_one_rttm_field(tmp_path):
     dump_rttm({"m1": [Turn("Speaker 1", 0.0, 0.9), Turn("Speaker 2", 1.0, 1.5, "hello there")]}, tmp_path / "h.rttm")
     assert load_rttm(tmp_path / "h.rttm")["m1"] == [Turn("Speaker_1", 0.0, 0.9)]
     assert load_rttm(tmp_path / "h.rttm", "LEXEME")["m1"] == [Turn("Speaker_2", 1.0, 1.5, "hello_there")]
+
+
+def test_a_paid_call_keeps_its_time_and_a_cached_one_adds_none(tmp_path, monkeypatch):
+    _stub(monkeypatch, tmp_path, "SPEECHMATICS_API_KEY", [
+        {"id": "j1"}, {"job": {"status": "running"}}, {"job": {"status": "done"}}, {"results": []}])
+    sm = cloud.Speechmatics("speechmatics", {}, tmp_path)
+    out = sm.diarize(str(tmp_path / "a.wav"))
+    timing = json.loads((tmp_path / "cache" / "timing" / f"{out.meta['cache_key']}.json").read_text())
+    assert timing["audio_bytes"] == 7 and timing["polls"] == 1 and timing["poll_sleep_s"] == 10
+    assert timing["wall_s"] >= 0 and timing["started_utc"].endswith("+00:00")
+    assert sorted(p.name for p in (tmp_path / "cache").iterdir()) == [f"{out.meta['cache_key']}.json", "timing"]
+    sm.diarize(str(tmp_path / "a.wav"))  # cached, no reply left in the stub, so a call would fail
