@@ -1,0 +1,29 @@
+system: "IBM Watson"
+version: "en-US_Multimedia"
+maker: "IBM"
+filled_by: "Wei Chu (@weiwchu), Olewave, from IBM's public pages, until IBM files its own"
+date: "2026-12-22"
+
+# en-US_Multimedia is one of IBM's next-generation models, released in 2021,
+# not one of its large speech models. No IBM page lists the training data of
+# the model or of its speaker labels, or names AMI, so every answer is
+# "not disclosed".
+sources:
+  speaker_labels: "https://cloud.ibm.com/docs/speech-to-text?topic=speech-to-text-speaker-labels"
+  models: "https://cloud.ibm.com/docs/speech-to-text?topic=speech-to-text-models-ng"
+  release_notes: "https://cloud.ibm.com/docs/speech-to-text?topic=speech-to-text-release-notes"
+  recipe: "https://github.com/olewave/sd-bench/blob/main/evals/diarizers/ibm/config.yaml"
+
+datasets:
+  en/ami: {answer: "not disclosed"}
+
+settings_chosen:
+  - setting: max_gap_s, the longest pause that joins two words into one turn
+    value: "0.4"
+    chosen_on: [en/ami/dev]
+    score: "mean DER of the headset and distant dev cells, no collar, swept from 0 to 2 s"
+    source: recipe
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.

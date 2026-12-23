@@ -60,6 +60,11 @@
 - **Google Chirp 3 is wired, not run yet.** A new adapter, `google_chirp`, runs
   a Speech-to-Text v2 batch job with Chirp 3 and `diarizationConfig`, from a
   Cloud Storage copy deleted afterwards.
+- **IBM Watson Speech to Text runs.** A new adapter, `ibm`, runs an IBM Watson
+  asynchronous recognition with `speaker_labels` on and matches the speakers to
+  the words by start time. It ran on AMI dev and test, each on the headset mix
+  and on the distant microphone, 68 requests on 22 December 2026. Its one
+  setting, `max_gap_s`, is 0.4 s, chosen on dev.
 - **Each paid call's time is kept.** Beside each cached answer,
   `cache/timing/<key>.json` holds when the call started, its wall time, the
   audio's size, and how much of the time was retry backoff and the sleep

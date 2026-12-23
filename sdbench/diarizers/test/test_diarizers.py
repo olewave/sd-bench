@@ -349,6 +349,21 @@ def test_google_chirp_uploads_runs_a_batch_job_and_deletes_the_audio(tmp_path, m
     assert sent[2][0].endswith("/v2/projects/proj/locations/us/operations/op1") and sent[-1][2] == "DELETE"
     assert out.turns == [Turn("1", 0.0, 0.9), Turn("2", 1.0, 1.5)]
 
+
+def test_ibm_matches_speaker_labels_to_words_by_start(tmp_path, monkeypatch):
+    monkeypatch.setenv("IBM_STT_URL", "https://api.example.watson.cloud.ibm.com/instances/x/")
+    result = {"results": [{"alternatives": [{"timestamps": [["hi", 0.0, 0.4], ["there", 0.5, 0.9]]}]},
+                          {"alternatives": [{"timestamps": [["hello", 1.0, 1.5]]}]}],
+              "speaker_labels": [{"from": 0.0, "to": 0.4, "speaker": 0}, {"from": 0.5, "to": 0.9, "speaker": 0},
+                                 {"from": 1.0, "to": 1.5, "speaker": 1}]}
+    sent = _stub(monkeypatch, tmp_path, "IBM_STT_API_KEY", [
+        {"id": "r1", "status": "waiting"}, {"status": "processing"},
+        {"status": "completed", "results": [result]}, {}])
+    out = cloud.IBMWatson("ibm", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    assert "speaker_labels=true" in sent[0][0] and sent[0][1] == b"flac audio a"
+    assert sent[-1][2] == "DELETE"
+    assert out.turns == [Turn("0", 0.0, 0.9), Turn("1", 1.0, 1.5)]
+
 def test_a_speaker_label_with_a_space_stays_one_rttm_field(tmp_path):
     dump_rttm({"m1": [Turn("Speaker 1", 0.0, 0.9), Turn("Speaker 2", 1.0, 1.5, "hello there")]}, tmp_path / "h.rttm")
     assert load_rttm(tmp_path / "h.rttm")["m1"] == [Turn("Speaker_1", 0.0, 0.9)]
