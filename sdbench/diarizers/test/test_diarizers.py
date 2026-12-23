@@ -187,3 +187,31 @@ def test_gemini_asks_for_a_speaker_on_each_word(tmp_path, monkeypatch):
     assert sent[0]["store"] is False and sent[0]["input"][0]["mime_type"] == "audio/flac"
     assert out.turns == [Turn("spk:0", 0.0, 0.9), Turn("spk:1", 1.0, 1.5)]
     assert [w.word for w in out.words] == ["hi", "there", "hello"]
+
+
+MAI_RESPONSE = {"phrases": [
+    {"speaker": 1, "words": [{"text": "hello", "offsetMilliseconds": 1000, "durationMilliseconds": 500}]},
+    {"speaker": 0, "words": [{"text": "hi", "offsetMilliseconds": 0, "durationMilliseconds": 400},
+                             {"text": "there.", "offsetMilliseconds": 500, "durationMilliseconds": 400}]},
+]}
+
+
+def test_mai_transcribe_gives_each_word_its_phrase_speaker(tmp_path, monkeypatch):
+    sent = []
+
+    def fake_post(url, data, headers, **kw):
+        sent.append((url, data))
+        return MAI_RESPONSE
+
+    monkeypatch.setattr(cloud, "post", fake_post)
+    monkeypatch.setenv("AZURE_SPEECH_API_KEY", "secret-key")
+    monkeypatch.setenv("AZURE_SPEECH_ENDPOINT", "res.cognitiveservices.azure.com/sts/v1.0/issuetoken")
+    (tmp_path / "a.wav").write_bytes(b"audio a")
+    out = cloud.MaiTranscribe("mai_transcribe", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    url, body = sent[0]
+    assert url == ("https://res.cognitiveservices.azure.com/speechtotext/transcriptions:transcribe"
+                   "?api-version=2025-10-15")
+    assert b'"diarization": {"enabled": true}' in body and b'"model": "MAI-Transcribe-2.5"' in body
+    assert b"audio a" in body
+    assert out.turns == [Turn("spk0", 0.0, 0.9), Turn("spk1", 1.0, 1.5)]
+    assert [w.word for w in out.words] == ["hi", "there.", "hello"]

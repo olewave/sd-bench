@@ -21,6 +21,7 @@ _REGISTRY = {
     # on the date of the run.
     "deepgram": "sdbench.diarizers.cloud:Deepgram",
     "gemini": "sdbench.diarizers.cloud:Gemini",
+    "mai_transcribe": "sdbench.diarizers.cloud:MaiTranscribe",
 }
 
 

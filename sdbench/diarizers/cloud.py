@@ -210,3 +210,61 @@ class Gemini(CloudDiarizer):
     def turns(self, response: dict) -> list[Turn]:
         return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
                                 self.params.get("max_gap_s", 0.2))
+
+
+class MaiTranscribe(CloudDiarizer):
+    """Microsoft AI's MAI-Transcribe on Azure Speech's fast transcription endpoint, with diarization on.
+
+    The model is picked by ``enhancedMode`` and answers in one synchronous request. Speakers
+    come on phrases, not on words, so each word takes its phrase's speaker. A request holds
+    at most 2 hours and 250 MB, and an AMI meeting of 50 minutes is 95 MB of WAV.
+    """
+
+    key_envs = ("AZURE_SPEECH_STT_API_KEY", "AZURE_SPEECH_API_KEY", "AZURE_SPEECH_KEY")
+
+    def options(self) -> dict:
+        p = self.params
+        o = {"model": p.get("model", "MAI-Transcribe-2.5"), "language": p.get("language", "en-US"),
+             "api_version": p.get("api_version", "2025-10-15"),
+             "transcribe_style": p.get("transcribe_style", "verbatim")}
+        if p.get("max_speakers"):
+            o["max_speakers"] = int(p["max_speakers"])
+        return o
+
+    def request(self, audio: bytes, options: dict) -> dict:
+        ep = self.params.get("endpoint") or os.environ.get("AZURE_SPEECH_ENDPOINT", "")
+        # The portal's endpoint comes with or without a scheme and a path. Only the host is kept.
+        host = urllib.parse.urlsplit(ep if "://" in ep else "https://" + ep).netloc
+        if not host:
+            raise DiarizerError("no endpoint. Set AZURE_SPEECH_ENDPOINT to the Speech resource's host")
+        diarization = {"enabled": True}
+        if "max_speakers" in options:
+            diarization["maxSpeakers"] = options["max_speakers"]
+        definition = {"locales": [options["language"]], "diarization": diarization,
+                      "enhancedMode": {"enabled": True, "model": options["model"],
+                                       "modelOptions": {"timestamps": "word",
+                                                        "transcribeStyle": options["transcribe_style"]}}}
+        b = os.urandom(16).hex()
+        body = (f'--{b}\r\nContent-Disposition: form-data; name="definition"\r\n'
+                f'Content-Type: application/json\r\n\r\n{json.dumps(definition)}\r\n'
+                f'--{b}\r\nContent-Disposition: form-data; name="audio"; filename="audio.wav"\r\n'
+                f'Content-Type: audio/wav\r\n\r\n').encode() + audio + f"\r\n--{b}--\r\n".encode()
+        return post(f"https://{host}/speechtotext/transcriptions:transcribe?api-version={options['api_version']}",
+                    body, {"Ocp-Apim-Subscription-Key": self.key(),
+                           "Content-Type": f"multipart/form-data; boundary={b}"},
+                    timeout_s=self.params.get("timeout_s", 900), retries=self.params.get("retries", 5))
+
+    def words(self, response: dict) -> list[Turn]:
+        out = []
+        for ph in response.get("phrases") or []:
+            if ph.get("speaker") is None:
+                continue
+            for w in ph.get("words") or []:
+                start = w["offsetMilliseconds"] / 1000
+                out.append(Turn(f"spk{ph['speaker']}", start, start + w["durationMilliseconds"] / 1000,
+                                "".join(str(w.get("text", "")).split())))
+        return sorted(out, key=lambda t: t.start)
+
+    def turns(self, response: dict) -> list[Turn]:
+        return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
+                                self.params.get("max_gap_s", 0.2))

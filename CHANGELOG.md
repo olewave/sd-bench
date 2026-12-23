@@ -21,6 +21,12 @@
   whole meeting in one request as lossless FLAC. It ran on AMI dev and test,
   each on the headset mix and on the distant microphone, 68 requests on 22
   December 2026.
+- **MAI-Transcribe 2.5 runs.** A new adapter, `mai_transcribe`, calls Azure
+  Speech's fast transcription endpoint with Microsoft AI's model and diarization
+  on. Speakers come on phrases, so each word takes its phrase's speaker. It ran
+  on AMI dev and test, each on the headset mix and on the distant microphone, 68
+  requests on 22 December 2026. Its one setting, `max_gap_s`, is 0.3 s, chosen
+  on dev.
 
 ## 0.5.0, 17 December 2026
 
