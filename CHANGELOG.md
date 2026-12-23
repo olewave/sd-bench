@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **A bot checks outside pull requests that add or update a row.** The
+  `pr-checklist` workflow runs `tools/check_pr.py` from `main`, never the
+  pull request's code, as FA-Bench does. It names each unticked box, each of
+  the four AMI cells with no score and each Hugging Face model with no pinned
+  `revision`, and labels the pull request `waiting-on-maker` until nothing is
+  missing. The `stale` workflow closes one that keeps the label for 21 days.
 - **The AMI reference is timed by Olign v1.3.1.** The same words, speakers and
   vocal sounds as in 0.5.0, aligned again on each speaker's own headset by
   Olign v1.3.1 in place of v1.2.2, on 22 December 2026. One of 7,581 test
