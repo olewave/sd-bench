@@ -1,0 +1,45 @@
+# Gemini Transcribe 1. TRACK 1, COMMERCIAL.
+#
+# The Interactions API transcribes in verbatim mode with diarization_mode
+# "speaker", so each word comes back with a speaker. Track 1 reads only the
+# speaker and the times of each word and joins them into turns.
+#
+# CREDENTIAL: GEMINI_STT_API_KEY (or GEMINI_API_KEY, GOOGLE_API_KEY), an AI
+# Studio key, from the environment or .sdbench.env (gitignored). Never put a key
+# in this file. It is tracked and public.
+#
+# NOT REPRODUCIBLE THE WAY AN OPEN CHECKPOINT IS. See the Deepgram recipe for why
+# `access: commercial` is declared here.
+#
+# NEEDS ffmpeg, which sends the audio as lossless FLAC to stay under the 100 MB
+# request limit.
+#
+# WHOLE MEETINGS. Google documents diarization for recordings of up to 15
+# minutes. A whole AMI meeting goes in one request anyway, since a split would
+# give each piece its own speaker labels. The endpoint answers for the whole
+# meeting, with the same speakers before and after the 15th minute.
+#
+# AN INCOMPLETE ANSWER IS NO ANSWER. A request can come back with status
+# "incomplete", for example after the model repeats itself. It is not cached,
+# and the recording is absent from the cell, so all of its speech counts as
+# missed.
+#
+# RUN on 22 December 2026 UTC, on AMI dev and test with both microphones, 68
+# requests. The endpoint reported the model as gemini-transcribe-1 on the
+# standard tier, the paid one.
+name: gemini
+adapter: gemini
+access: commercial
+version: "gemini-transcribe-1"
+params:
+  model: gemini-transcribe-1
+  language: en-US
+  # THE ROW'S ONE SETTING, as in the Deepgram recipe. 0.5 was chosen by a sweep
+  # on AMI dev from 0 to 2 s. Most words come back with no gap to the next one,
+  # so it changes little.
+  max_gap_s: 0.5
+  timeout_s: 1800
+  retries: 5
+  cache: true
+  # Uncomment to cap spend while testing a new key.
+  # max_calls: 2

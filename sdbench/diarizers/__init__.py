@@ -20,6 +20,7 @@ _REGISTRY = {
     # change without a version, and its row records what the service returned
     # on the date of the run.
     "deepgram": "sdbench.diarizers.cloud:Deepgram",
+    "gemini": "sdbench.diarizers.cloud:Gemini",
 }
 
 
