@@ -1,0 +1,29 @@
+system: "Azure Speech"
+version: "Azure Speech fast transcription, api-version 2025-10-15"
+maker: "Microsoft"
+filled_by: "Wei Chu (@weiwchu), Olewave, from Microsoft's public pages, until Microsoft files its own"
+date: "2026-12-22"
+
+# Microsoft says the base model "is trained with Microsoft-owned data", and
+# its transparency note lists the kinds of audio used for diarization, with
+# no corpus named. No page names AMI or says test sets were kept out, so
+# every answer is "not disclosed".
+sources:
+  faq: "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/faq-stt"
+  transparency_note: "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/speech-service/speech-to-text/transparency-note"
+  docs: "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/fast-transcription-create"
+  recipe: "https://github.com/olewave/sd-bench/blob/main/evals/diarizers/azure_speech/config.yaml"
+
+datasets:
+  en/ami: {answer: "not disclosed"}
+
+settings_chosen:
+  - setting: max_gap_s, the longest pause that joins two words into one turn
+    value: "0.75"
+    chosen_on: [en/ami/dev]
+    score: "mean DER of the headset and distant dev cells, no collar, swept from 0 to 2 s"
+    source: recipe
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.

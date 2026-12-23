@@ -1,0 +1,31 @@
+# Azure Speech. TRACK 1, COMMERCIAL.
+#
+# Azure's own model on the fast transcription endpoint, the one MAI-Transcribe
+# uses, with diarization on and no enhancedMode. Speakers come back on phrases,
+# so each word takes its phrase's speaker.
+#
+# CREDENTIAL: AZURE_SPEECH_STT_API_KEY (or AZURE_SPEECH_API_KEY,
+# AZURE_SPEECH_KEY) and AZURE_SPEECH_ENDPOINT, from the environment or
+# .sdbench.env (gitignored). Never put a key in this file. It is tracked and
+# public. https://learn.microsoft.com/en-us/azure/ai-services/speech-service/fast-transcription-create
+#
+# NOT REPRODUCIBLE THE WAY AN OPEN CHECKPOINT IS. See the Deepgram recipe for why
+# `access: commercial` is declared here.
+#
+# NO SPEAKER COUNT IS SENT. maxSpeakers is left unset, so the endpoint's default is used.
+name: azure_speech
+adapter: azure_speech
+access: commercial
+version: "Azure Speech fast transcription, api-version 2025-10-15"
+params:
+  language: en-US
+  # PINNED, the same version as the MAI-Transcribe recipe.
+  api_version: "2025-10-15"
+  timeout_s: 900
+  # THE ROW'S ONE SETTING, as in the Deepgram recipe. Chosen by a sweep on AMI dev
+  # from 0 to 2 s.
+  max_gap_s: 0.75
+  retries: 5
+  cache: true
+  # Uncomment to cap spend while testing a new key.
+  # max_calls: 2

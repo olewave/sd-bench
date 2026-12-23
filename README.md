@@ -52,8 +52,9 @@ reproducible from a single command.
   [Gemini Transcribe 1](https://ai.google.dev/gemini-api/docs/speech-to-text),
   [MAI-Transcribe 2.5](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/mai-transcribe),
   [ElevenLabs Scribe v3](https://elevenlabs.io/speech-to-text),
-  [Speechmatics Enhanced](https://www.speechmatics.com/) and
-  [AssemblyAI STT-3.7](https://www.assemblyai.com/)
+  [Speechmatics Enhanced](https://www.speechmatics.com/),
+  [AssemblyAI STT-3.7](https://www.assemblyai.com/) and
+  [Azure Speech](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/fast-transcription-create)
   have run on AMI dev and test, each on the headset mix and on the distant
   microphone.
 
@@ -313,8 +314,8 @@ test, each on the headset mix and on the distant microphone, and is scored
 against the reference that ships here. Their numbers go on the leaderboard
 with the first snapshot. Deepgram Nova-3, Gemini Transcribe 1 and MAI-Transcribe
 2.5 are the first commercial APIs to run, on 22 December 2026. ElevenLabs Scribe
-v3, Speechmatics Enhanced and AssemblyAI STT-3.7 ran on 22 December 2026. Each
-answer is what its endpoint returned that day.
+v3, Speechmatics Enhanced, AssemblyAI STT-3.7 and Azure Speech ran on 22
+December 2026. Each answer is what its endpoint returned that day.
 
 **Olign gives accurate and cost-effective forced alignment and ASR with
 timestamps**, and it gave this reference its word times. It is a hosted
