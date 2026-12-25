@@ -333,6 +333,16 @@ def test_zoom_sends_a_presigned_link_and_gives_words_their_segment_speaker(tmp_p
     assert out.turns == [Turn("Speaker 1", 0.0, 0.9), Turn("Speaker 2", 1.0, 1.5)]
 
 
+def test_voxtral_spaces_a_segments_words_evenly(tmp_path, monkeypatch):
+    seg = lambda spk, s, e, t: {"speaker_id": spk, "start": s, "end": e, "text": t}
+    sent = _stub(monkeypatch, tmp_path, "MISTRAL_API_KEY", [{"segments": [
+        seg("speaker_1", 0.0, 1.0, " hi there"), seg(None, 1.0, 1.1, "uh"), seg("speaker_2", 1.0, 1.5, "hello")]}])
+    out = cloud.Voxtral("voxtral", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    assert b'name="diarize"\r\n\r\ntrue' in sent[0][1]
+    assert out.turns == [Turn("speaker_1", 0.0, 1.0), Turn("speaker_2", 1.0, 1.5)]
+    assert out.words[:2] == [Turn("speaker_1", 0.0, 0.5, "hi"), Turn("speaker_1", 0.5, 1.0, "there")]
+
+
 def test_google_chirp_uploads_runs_a_batch_job_and_deletes_the_audio(tmp_path, monkeypatch):
     monkeypatch.setenv("GOOGLE_STT_PROJECT_ID", "proj")
     monkeypatch.setenv("GOOGLE_STT_BUCKET", "bkt")

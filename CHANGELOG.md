@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Voxtral Small Transcribe 3.1 is wired and not run yet.** A new adapter, `voxtral`, calls
+  Mistral AI's API with speaker labels on.
 - **The leaderboard opens without ranks.** It scores thirteen systems on who
   spoke when, and the ten that return words on who said what, with 0.6.0. It
   lists them by company name. The board rules and the pre-release rules stay
