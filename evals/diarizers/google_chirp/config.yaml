@@ -1,11 +1,17 @@
-# Google Cloud Speech-to-Text, Chirp 3. TRACK 1, COMMERCIAL. NOT RUN YET.
+# Google Cloud Speech-to-Text, Chirp 3. TRACK 1, COMMERCIAL. NOT RUN.
+#
+# IT CAN'T TAKE A WHOLE AMI MEETING. BatchRecognize refused a 25-minute meeting on
+# 25 December 2026 with "Only audio files up to 20 minutes long are supported".
+# 30 of the 34 dev and test meetings are longer. Speaker labels are per request,
+# so a meeting cut into parts has no speakers that hold across it. The row waits
+# for a longer limit.
 #
 # A v2 batch job with diarizationConfig on. A whole meeting is read from Cloud
 # Storage, so the WAV goes to a bucket first and is deleted after the answer.
 # Each word comes back with a speaker label, and Track 1 joins the words.
 #
-# CREDENTIAL: GOOGLE_STT_ACCESS_TOKEN, an OAuth bearer token (v2 takes no API
-# key), plus GOOGLE_STT_PROJECT_ID and GOOGLE_STT_BUCKET, from the environment
+# CREDENTIAL: a signed-in gcloud, or GOOGLE_STT_ACCESS_TOKEN, an OAuth bearer
+# token (v2 takes no API key), plus GOOGLE_STT_PROJECT_ID and GOOGLE_STT_BUCKET, from the environment
 # or .sdbench.env (gitignored). Never put a key in this file. It is tracked and
 # public. https://cloud.google.com/speech-to-text/v2/docs/chirp_3-model
 #

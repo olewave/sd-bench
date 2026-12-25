@@ -589,9 +589,18 @@ class GoogleChirp(CloudDiarizer):
     and is deleted after the answer. v2 takes an OAuth bearer token, not an API key.
     """
 
-    # ponytail: a bearer token from `gcloud auth print-access-token` lasts an hour. Mint
-    # tokens from a service account key if a sweep outlives one.
     key_envs = ("GOOGLE_STT_ACCESS_TOKEN",)
+
+    def key(self) -> str:
+        """The token in the environment, or else one from the signed-in gcloud, which renews it before it ends."""
+        if any(os.environ.get(k) for k in self.key_envs):
+            return super().key()
+        try:
+            return subprocess.run([os.environ.get("GCLOUD", "gcloud"), "auth", "print-access-token"],
+                                  capture_output=True, text=True, check=True).stdout.strip()
+        except (OSError, subprocess.CalledProcessError) as e:
+            raise DiarizerError("no credential. Run `gcloud auth login`, or set GOOGLE_STT_ACCESS_TOKEN "
+                                "in .sdbench.env, which is gitignored") from e
 
     def options(self) -> dict:
         p = self.params
@@ -603,11 +612,14 @@ class GoogleChirp(CloudDiarizer):
         bucket = self.params.get("bucket") or os.environ.get("GOOGLE_STT_BUCKET")
         if not project or not bucket:
             raise DiarizerError("Set GOOGLE_STT_PROJECT_ID and GOOGLE_STT_BUCKET in .sdbench.env")
-        auth = {"Authorization": f"Bearer {self.key()}"}
+
+        def auth() -> dict[str, str]:  # asked for on every request, since a token lasts an hour
+            return {"Authorization": f"Bearer {self.key()}", "x-goog-user-project": project}
+
         retries, loc = self.params.get("retries", 5), options["location"]
         name = f"sdbench/{self.name}/{hashlib.sha256(audio).hexdigest()[:24]}.wav"
         post(f"https://storage.googleapis.com/upload/storage/v1/b/{bucket}/o?uploadType=media&name="
-             + urllib.parse.quote(name, safe=""), audio, {**auth, "Content-Type": "audio/wav"},
+             + urllib.parse.quote(name, safe=""), audio, {**auth(), "Content-Type": "audio/wav"},
              timeout_s=900, retries=retries)
         uri, host = f"gs://{bucket}/{name}", f"https://{loc}-speech.googleapis.com/v2"
         try:
@@ -616,17 +628,20 @@ class GoogleChirp(CloudDiarizer):
                                "features": {"enableWordTimeOffsets": True, "diarizationConfig": {}}},
                     "files": [{"uri": uri}], "recognitionOutputConfig": {"inlineResponseConfig": {}}}
             op = post(f"{host}/projects/{project}/locations/{loc}/recognizers/_:batchRecognize",
-                      json.dumps(body).encode(), {**auth, "Content-Type": "application/json"},
+                      json.dumps(body).encode(), {**auth(), "Content-Type": "application/json"},
                       timeout_s=300, retries=retries)
-            op = wait(lambda: post(f"{host}/{op['name']}", None, auth, timeout_s=300, retries=retries,
+            op = wait(lambda: post(f"{host}/{op['name']}", None, auth(), timeout_s=300, retries=retries,
                                    method="GET"),
                       lambda r: "error" if r.get("error") else "done" if r.get("done") else "running",
                       "done", ("error",), self.params.get("timeout_s", 7200))
-            return op["response"]["results"][uri]
+            result = op["response"]["results"][uri]
+            if result.get("error"):  # the job is done, yet its one file failed, so there is no answer to cache
+                raise DiarizerError(f"batchRecognize: {json.dumps(result['error'])[:300]}")
+            return result
         finally:  # the audio is not left in the bucket
             try:
                 post(f"https://storage.googleapis.com/storage/v1/b/{bucket}/o/" + urllib.parse.quote(name, safe=""),
-                     None, auth, timeout_s=60, retries=1, method="DELETE")
+                     None, auth(), timeout_s=60, retries=1, method="DELETE")
             except (DiarizerError, json.JSONDecodeError):
                 pass
 

@@ -350,6 +350,30 @@ def test_google_chirp_uploads_runs_a_batch_job_and_deletes_the_audio(tmp_path, m
     assert out.turns == [Turn("1", 0.0, 0.9), Turn("2", 1.0, 1.5)]
 
 
+def test_google_chirp_raises_on_a_failed_file_and_caches_nothing(tmp_path, monkeypatch):
+    monkeypatch.setenv("GOOGLE_STT_PROJECT_ID", "proj")
+    monkeypatch.setenv("GOOGLE_STT_BUCKET", "bkt")
+    uri = "gs://bkt/sdbench/google_chirp/" + cloud.hashlib.sha256(b"audio a").hexdigest()[:24] + ".wav"
+    sent = _stub(monkeypatch, tmp_path, "GOOGLE_STT_ACCESS_TOKEN", [
+        {}, {"name": "op1"}, {"done": True, "response": {"results": {uri: {"error": {"code": 3, "message": "too long"}}}}}, {}])
+    with pytest.raises(DiarizerError, match="too long"):
+        cloud.GoogleChirp("google_chirp", {}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    assert sent[-1][2] == "DELETE" and not list(tmp_path.glob("cache/*.json"))
+
+
+def test_google_chirp_asks_gcloud_for_a_token_when_none_is_set(tmp_path, monkeypatch):
+    monkeypatch.delenv("GOOGLE_STT_ACCESS_TOKEN", raising=False)
+    fake = tmp_path / "gcloud"
+    fake.write_text("#!/bin/sh\necho tok-$1-$2\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("GCLOUD", str(fake))
+    chirp = cloud.GoogleChirp("google_chirp", {}, tmp_path)
+    assert chirp.key() == "tok-auth-print-access-token"
+    monkeypatch.setenv("GCLOUD", str(tmp_path / "missing"))
+    with pytest.raises(DiarizerError, match="no credential"):
+        chirp.key()
+
+
 def test_ibm_matches_speaker_labels_to_words_by_start(tmp_path, monkeypatch):
     monkeypatch.setenv("IBM_STT_URL", "https://api.example.watson.cloud.ibm.com/instances/x/")
     result = {"results": [{"alternatives": [{"timestamps": [["hi", 0.0, 0.4], ["there", 0.5, 0.9]]}]},

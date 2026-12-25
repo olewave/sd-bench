@@ -5,6 +5,11 @@
 - **The checklist bot skips our own branches.** It checks a pull request from a
   fork and skips one whose branch is in this repository. Before, it went by the
   author's membership, which GitHub hides when the membership is private.
+- **Google Chirp 3 can't take a whole AMI meeting.** Google's batch service
+  refuses audio over 20 minutes, and 30 of the 34 dev and test meetings are
+  longer, so the row stays not run. The adapter now signs in through `gcloud`,
+  raises when Google refuses a file, and no longer caches a refusal as an
+  answer.
 
 ## 0.6.0, 25 December 2026
 
