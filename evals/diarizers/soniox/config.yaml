@@ -1,0 +1,31 @@
+# Soniox STT v6, by Soniox. TRACK 1, COMMERCIAL. NOT RUN YET.
+#
+# An async transcription with speaker diarization on. The audio is uploaded first,
+# and both the file and the transcription are deleted after the answer. Soniox
+# returns pieces of words, each with a speaker. A piece that starts with a space
+# starts a new word, and Track 1 joins the words into turns.
+#
+# CREDENTIAL: SONIOX_STT_API_KEY (or SONIOX_API_KEY),
+# from the environment or .sdbench.env (gitignored). Never put a key in this
+# file. It is tracked and public.
+# https://soniox.com/docs/stt/concepts/speaker-diarization
+#
+# NOT REPRODUCIBLE THE WAY AN OPEN CHECKPOINT IS. See the Deepgram recipe for why
+# `access: commercial` is declared here.
+#
+# NO SPEAKER COUNT IS SENT, so the service decides.
+name: soniox
+adapter: soniox
+access: commercial
+version: "stt-async-v6"
+params:
+  model: stt-async-v6
+  language: en
+  timeout_s: 7200
+  # THE ROW'S ONE SETTING, as in the Deepgram recipe. To be chosen by a sweep on
+  # AMI dev from 0 to 2 s.
+  max_gap_s: 0.2
+  retries: 5
+  cache: true
+  # Uncomment to cap spend while testing a new key.
+  # max_calls: 2

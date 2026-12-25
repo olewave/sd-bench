@@ -352,6 +352,19 @@ def test_grok_reads_a_speaker_on_each_word(tmp_path, monkeypatch):
     assert out.turns == [Turn("0", 0.0, 0.9), Turn("1", 1.0, 1.5)]
 
 
+def test_soniox_joins_word_pieces_and_deletes_the_audio(tmp_path, monkeypatch):
+    tok = lambda t, s, e, spk: {"text": t, "start_ms": s, "end_ms": e, "speaker": spk}
+    sent = _stub(monkeypatch, tmp_path, "SONIOX_API_KEY", [
+        {"id": "f1"}, {"id": "t1", "status": "queued"}, {"status": "processing"}, {"status": "completed"},
+        {"tokens": [tok("Hel", 0, 200, "1"), tok("lo", 200, 400, "1"), tok(" there", 500, 900, "1"),
+                    tok(" hi", 1000, 1500, "2")]}, {}, {}])
+    out = cloud.Soniox("soniox", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    assert json.loads(sent[1][1])["file_id"] == "f1"
+    assert [(u.split("/v1/")[1], m) for u, _, m in sent[-2:]] == [("transcriptions/t1", "DELETE"), ("files/f1", "DELETE")]
+    assert [w.word for w in out.words] == ["Hello", "there", "hi"]
+    assert out.turns == [Turn("1", 0.0, 0.9), Turn("2", 1.0, 1.5)]
+
+
 def test_google_chirp_uploads_runs_a_batch_job_and_deletes_the_audio(tmp_path, monkeypatch):
     monkeypatch.setenv("GOOGLE_STT_PROJECT_ID", "proj")
     monkeypatch.setenv("GOOGLE_STT_BUCKET", "bkt")
