@@ -1,10 +1,10 @@
 # SD-Bench board rules
 
-Version 0.1.1, a draft. 15 December 2026.
+Version 1.0.0. 25 December 2026.
 
 These rules decide which systems hold a row on the [SD-Bench leaderboard](https://olewave.com/en/leaderboard/sd-bench). They apply to every maker in the same way, for open and hosted systems alike. The [pre-release rules](prerelease_rules.md) cover scoring a model before its launch.
 
-The rules follow the [FA-Bench board rules](https://github.com/olewave/fa-bench/blob/main/docs/rules/board_rules.md), version 1.3.0, and change only what diarization changes. They stay a draft until the board opens, and version 1.0.0 will mark that day.
+The rules follow the [FA-Bench board rules](https://github.com/olewave/fa-bench/blob/main/docs/rules/board_rules.md), version 1.3.0, and change only what diarization changes.
 
 ## The principle
 
@@ -14,7 +14,7 @@ The board is free and will stay free. Before a row goes on it, we check how the 
 
 **Maker.** Whoever builds and releases the system. A maker can be a company, a lab or a single person, and every rule applies to each the same way. For example, a speech company is a maker, and so is a student who releases a diarizer on their own. A person who submits a system built at their company counts as that company.
 
-**Track.** One of the board's two tasks. Track 1 is diarization, which hears the audio and says who spoke when. Track 2 is speaker-attributed ASR, which hears the audio and says who said what. Track 1 opens first. Until Track 2 opens, every row is a Track 1 row.
+**Track.** One of the board's two tasks. Track 1 is diarization, which hears the audio and says who spoke when. Track 2 is speaker-attributed ASR, which hears the audio and says who said what. A system that returns words with a speaker on each can hold a row on both.
 
 **System.** One method from one maker. A new speaker encoder, new training data or a new checkpoint inside the same method makes a new version of the same system. For example, a release that keeps its method but retrains its segmentation model on more meetings is a new version of the same system.
 
@@ -53,5 +53,6 @@ reads the same one.
 
 ## Changes
 
+- **1.0.0, 25 December 2026.** The board opens, with both tracks at once. The rules are no longer a draft, and no rule changes.
 - **0.1.1, 15 December 2026.** Rule 4 says we score each row's output exactly as its recipe returns it, with no step of ours added.
 - **0.1.0, 9 December 2026.** First draft, from the FA-Bench board rules 1.3.0. Rule 4 adds that no row is told the answer. Rule 7 counts a choice made on AMI test meetings whenever it was made. A section covers Olewave's own systems.

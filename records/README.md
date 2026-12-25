@@ -8,12 +8,12 @@ kept by Olewave and are no part of the open release.
 
 ## Snapshots
 
-No snapshot is published yet. The first one will score AMI dev and test, each
-on the headset mix and on the distant microphone.
+The first snapshot scores AMI test on the headset mix and on the distant
+microphone. AMI dev is where each API's one setting is chosen.
 
 | Snapshot | Systems | Cells |
 |---|---|---|
-| none yet | | |
+| December 2026, scored by 0.6.0 | 13, three open models and ten commercial APIs | AMI test headset, AMI test distant |
 
 Each snapshot names the release that produced it.
 

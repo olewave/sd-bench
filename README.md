@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://olewave.com/en/leaderboard/sd-bench"><img src="https://img.shields.io/badge/leaderboard-coming-orange" alt="Leaderboard (coming)"></a>
+  <a href="https://olewave.com/en/leaderboard/sd-bench"><img src="https://img.shields.io/badge/leaderboard-live-brightgreen" alt="Leaderboard"></a>
   <a href="https://github.com/olewave/sd-bench/actions/workflows/ci.yml"><img src="https://github.com/olewave/sd-bench/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="Apache 2.0 license"></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="Python 3.11+">
@@ -62,7 +62,7 @@ reproducible from a single command.
   microphone.
   [Google Chirp 3](https://cloud.google.com/speech-to-text/v2/docs/chirp_3-model) is wired and not run yet.
 
-**Results** will be on the
+**Results** are on the
 [leaderboard](https://olewave.com/en/leaderboard/sd-bench).
 [`records/`](records/README.md) describes the corpus, the two conditions and
 the snapshots.
@@ -315,8 +315,8 @@ of speakers.
 
 The roster is listed at the top. Every system on it but Google Chirp 3 has run on AMI dev
 and test, each on the headset mix and on the distant microphone, and is scored
-against the reference that ships here. Their numbers go on the leaderboard
-with the first snapshot. The ten commercial APIs ran on 22 December 2026, and each
+against the reference that ships here. Their numbers are on the
+[leaderboard](https://olewave.com/en/leaderboard/sd-bench). The ten commercial APIs ran on 22 December 2026, and each
 answer is what its endpoint returned that day.
 
 **Olign gives accurate and cost-effective forced alignment and ASR with
