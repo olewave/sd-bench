@@ -62,8 +62,9 @@ reproducible from a single command.
   microphone.
   [Google Chirp 3](https://cloud.google.com/speech-to-text/v2/docs/chirp_3-model),
   [Voxtral Small Transcribe 3.1](https://docs.mistral.ai/models/voxtral-small-transcribe-3-1),
-  [Grok Voice Transcribe 2.0](https://docs.x.ai/developers/model-capabilities/audio/speech-to-text) and
-  [Soniox STT v6](https://soniox.com/docs/stt/concepts/speaker-diarization) are wired and not run yet.
+  [Grok Voice Transcribe 2.0](https://docs.x.ai/developers/model-capabilities/audio/speech-to-text),
+  [Soniox STT v6](https://soniox.com/docs/stt/concepts/speaker-diarization) and
+  [Gladia Solaria-3](https://docs.gladia.io/chapters/audio-intelligence/speaker-diarization) are wired and not run yet.
 
 **Results** are on the
 [leaderboard](https://olewave.com/en/leaderboard/sd-bench), and the
@@ -318,7 +319,7 @@ of speakers.
 
 ## Status
 
-The roster is listed at the top. Every system on it but the 4 APIs marked "not run yet" has run on AMI dev
+The roster is listed at the top. Every system on it but the 5 APIs marked "not run yet" has run on AMI dev
 and test, each on the headset mix and on the distant microphone, and is scored
 against the reference that ships here. Their numbers are on the
 [leaderboard](https://olewave.com/en/leaderboard/sd-bench). The ten commercial APIs ran on 22 December 2026, and each

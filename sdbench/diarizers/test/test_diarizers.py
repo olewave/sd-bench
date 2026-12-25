@@ -365,6 +365,20 @@ def test_soniox_joins_word_pieces_and_deletes_the_audio(tmp_path, monkeypatch):
     assert out.turns == [Turn("1", 0.0, 0.9), Turn("2", 1.0, 1.5)]
 
 
+def test_gladia_uploads_then_polls_and_keeps_speaker_zero(tmp_path, monkeypatch):
+    word = lambda t, s, e: {"word": t, "start": s, "end": e}
+    sent = _stub(monkeypatch, tmp_path, "GLADIA_API_KEY", [
+        {"audio_url": "https://up/1"}, {"id": "j1"}, {"status": "processing"},
+        {"status": "done", "result": {"transcription": {"utterances": [
+            {"speaker": 0, "words": [word(" hi", 0.0, 0.4), word(" there", 0.5, 0.9)]},
+            {"speaker": 1, "words": [word(" hello", 1.0, 1.5)]}]}}}])
+    out = cloud.Gladia("gladia", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    body = json.loads(sent[1][1])
+    assert body["audio_url"] == "https://up/1" and body["diarization"] is True
+    assert out.turns == [Turn("0", 0.0, 0.9), Turn("1", 1.0, 1.5)]
+    assert [w.word for w in out.words] == ["hi", "there", "hello"]
+
+
 def test_google_chirp_uploads_runs_a_batch_job_and_deletes_the_audio(tmp_path, monkeypatch):
     monkeypatch.setenv("GOOGLE_STT_PROJECT_ID", "proj")
     monkeypatch.setenv("GOOGLE_STT_BUCKET", "bkt")
