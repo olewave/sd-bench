@@ -397,6 +397,18 @@ def test_qwen_audio_reads_the_signed_result_without_the_key(tmp_path, monkeypatc
     assert out.turns == [Turn("0", 0.0, 0.9), Turn("1", 1.0, 1.5)]
 
 
+def test_precision_returns_overlapping_turns_as_they_come(tmp_path, monkeypatch):
+    monkeypatch.setattr(cloud, "aws", lambda params, *args: {"text": "https://s3/x"})
+    monkeypatch.setenv("AWS_S3_BUCKET", "bucket")
+    turn = lambda spk, s, e: {"speaker": spk, "start": s, "end": e}
+    sent = _stub(monkeypatch, tmp_path, "PYANNOTEAI_API_KEY", [
+        {"jobId": "j1", "status": "created"}, {"status": "running"},
+        {"status": "succeeded", "output": {"diarization": [turn("SPEAKER_00", 0, 2), turn("SPEAKER_01", 1.5, 3)]}}])
+    out = cloud.Precision("precision", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    assert json.loads(sent[0][1]) == {"model": "precision-3", "url": "https://s3/x"}
+    assert out.turns == [Turn("SPEAKER_00", 0, 2), Turn("SPEAKER_01", 1.5, 3)] and not out.words
+
+
 def test_google_chirp_uploads_runs_a_batch_job_and_deletes_the_audio(tmp_path, monkeypatch):
     monkeypatch.setenv("GOOGLE_STT_PROJECT_ID", "proj")
     monkeypatch.setenv("GOOGLE_STT_BUCKET", "bkt")

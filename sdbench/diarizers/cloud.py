@@ -764,6 +764,29 @@ class QwenAudio(CloudDiarizer):
                                 self.params.get("max_gap_s", 0.2))
 
 
+class Precision(CloudDiarizer):
+    """pyannoteAI's diarization job. It returns turns and no words."""
+
+    key_envs = ("PYANNOTE_STT_API_KEY", "PYANNOTEAI_API_KEY")
+    base = "https://api.pyannote.ai/v1"
+
+    def options(self) -> dict:
+        return {"model": self.params.get("model", "precision-3")}
+
+    def request(self, audio: bytes, options: dict) -> dict:
+        auth, retries = {"Authorization": f"Bearer {self.key()}"}, self.params.get("retries", 5)
+        timeout_s = self.params.get("timeout_s", 7200)
+        with s3_link(self.params, self.name, audio, timeout_s) as link:
+            job = post(f"{self.base}/diarize", json.dumps({**options, "url": link}).encode(),
+                       {**auth, "Content-Type": "application/json"}, timeout_s=300, retries=retries)
+            return wait(lambda: post(f"{self.base}/jobs/{job['jobId']}", None, auth, timeout_s=300,
+                                     retries=retries, method="GET"),
+                        lambda r: r.get("status"), "succeeded", ("failed", "canceled"), timeout_s)
+
+    def turns(self, response: dict) -> list[Turn]:
+        return [Turn(t["speaker"], t["start"], t["end"]) for t in response["output"]["diarization"]]
+
+
 class GoogleChirp(CloudDiarizer):
     """Google Cloud Speech-to-Text v2, Chirp 3 in a batch job with ``diarizationConfig``. Each word carries a speaker label.
 
