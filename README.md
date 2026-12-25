@@ -63,7 +63,9 @@ reproducible from a single command.
   [Google Chirp 3](https://cloud.google.com/speech-to-text/v2/docs/chirp_3-model) is wired and not run yet.
 
 **Results** are on the
-[leaderboard](https://olewave.com/en/leaderboard/sd-bench).
+[leaderboard](https://olewave.com/en/leaderboard/sd-bench), and the
+[methodology](https://olewave.com/en/leaderboard/sd-bench/methodology) page
+shows how each number is made.
 [`records/`](records/README.md) describes the corpus, the two conditions and
 the snapshots.
 
