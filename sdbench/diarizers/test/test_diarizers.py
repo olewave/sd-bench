@@ -343,6 +343,15 @@ def test_voxtral_spaces_a_segments_words_evenly(tmp_path, monkeypatch):
     assert out.words[:2] == [Turn("speaker_1", 0.0, 0.5, "hi"), Turn("speaker_1", 0.5, 1.0, "there")]
 
 
+def test_grok_reads_a_speaker_on_each_word(tmp_path, monkeypatch):
+    word = lambda t, s, e, spk: {"text": t, "start": s, "end": e, "speaker": spk}
+    sent = _stub(monkeypatch, tmp_path, "XAI_API_KEY", [{"words": [
+        word("hi", 0.0, 0.4, 0), word("there", 0.5, 0.9, 0), word("hello", 1.0, 1.5, 1)]}])
+    out = cloud.Grok("grok", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    assert sent[0][1].index(b'name="diarize"') < sent[0][1].index(b'name="file"')
+    assert out.turns == [Turn("0", 0.0, 0.9), Turn("1", 1.0, 1.5)]
+
+
 def test_google_chirp_uploads_runs_a_batch_job_and_deletes_the_audio(tmp_path, monkeypatch):
     monkeypatch.setenv("GOOGLE_STT_PROJECT_ID", "proj")
     monkeypatch.setenv("GOOGLE_STT_BUCKET", "bkt")
