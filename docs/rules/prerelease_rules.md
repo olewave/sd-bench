@@ -1,6 +1,9 @@
 # SD-Bench pre-release evaluation rules
 
-Version 1.0.0. 25 December 2026.
+Version 0.2.0, a draft open for feedback. 25 December 2026.
+
+The published board doesn't rank the systems yet. Where a rule speaks of a rank or a rank range, it says how the board
+will work once it ranks. Tell us what to change in a [GitHub issue](https://github.com/olewave/sd-bench/issues).
 
 A pre-release evaluation scores your model on SD-Bench before you publish it. You launch with results that Olewave has
 verified, and the board shows your row on the day your model goes public. These rules apply to every maker in the same
@@ -136,5 +139,5 @@ scope template privately, after your first message.
 
 ## Changes
 
-- **1.0.0, 25 December 2026.** The board opens. The rules are no longer a draft, and no rule changes.
+- **0.2.0, 25 December 2026.** The board opens without ranks. The rules stay a draft while we collect feedback, so this replaces the 1.0.0 posted earlier the same day. No rule changes.
 - **0.1.0, 9 December 2026.** First draft, from the FA-Bench pre-release rules 1.1.0.
