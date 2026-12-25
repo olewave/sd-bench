@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.6.0, 25 December 2026
+
+Ten commercial APIs join the three open diarizers, each run on AMI dev and
+test. The AMI reference is now timed by Olign v1.3.1. Scores go on the
+leaderboard and not in this repository.
+
+- **Established metrics go by their plain names.** WDER is the formula of El
+  Shafey et al. (2019), cpWER is the CHiME-6 challenge's and tcpWER is
+  MeetEval's with a 5 s collar. Only Artificial Analysis's versions keep a
+  bracket, as in WDER (AA). The CSV columns keep their names.
 
 - **A bot checks outside pull requests that add or update a row.** The
   `pr-checklist` workflow runs `tools/check_pr.py` from `main`, never the
