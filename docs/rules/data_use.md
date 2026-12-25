@@ -1,8 +1,7 @@
 # Training and tuning data
 
 Every row on the leaderboard says, for each SD-Bench dataset it is scored on, whether the dataset's train, dev and test
-splits went into the system. This page says what the questions mean and where the answers live. It is a draft until the
-board opens.
+splits went into the system. This page says what the questions mean and where the answers live.
 
 ## The maker's statement
 
