@@ -65,8 +65,9 @@ reproducible from a single command.
   [Grok Voice Transcribe 2.0](https://docs.x.ai/developers/model-capabilities/audio/speech-to-text),
   [Soniox STT v6](https://soniox.com/docs/stt/concepts/speaker-diarization),
   [Gladia Solaria-3](https://docs.gladia.io/chapters/audio-intelligence/speaker-diarization),
-  [Qwen-Audio-3.1-ASR-Flash](https://www.alibabacloud.com/help/en/model-studio/recording-file-recognition) and
-  [pyannoteAI Precision-3](https://docs.pyannote.ai/api-reference/diarize) are wired and not run yet.
+  [Qwen-Audio-3.1-ASR-Flash](https://www.alibabacloud.com/help/en/model-studio/recording-file-recognition),
+  [pyannoteAI Precision-3](https://docs.pyannote.ai/api-reference/diarize) and
+  [Rev AI](https://docs.rev.ai/api/asynchronous/get-started/) are wired and not run yet.
 
 **Results** are on the
 [leaderboard](https://olewave.com/en/leaderboard/sd-bench), and the
@@ -321,7 +322,7 @@ of speakers.
 
 ## Status
 
-The roster is listed at the top. Every system on it but the 7 APIs marked "not run yet" has run on AMI dev
+The roster is listed at the top. Every system on it but the 8 APIs marked "not run yet" has run on AMI dev
 and test, each on the headset mix and on the distant microphone, and is scored
 against the reference that ships here. Their numbers are on the
 [leaderboard](https://olewave.com/en/leaderboard/sd-bench). The ten commercial APIs ran on 22 December 2026, and each

@@ -85,7 +85,7 @@ refuses to run without it.
 |---|---|
 | pyannote, nemotron | `<tool>/venv` |
 | diarizen | `<tool>/venv`, with its code checked out in `<tool>/repo` |
-| deepgram, gemini, mai_transcribe, elevenlabs, speechmatics, assemblyai, azure_speech, aws_transcribe, zoom_scribe, voxtral, grok, soniox, gladia, qwen_audio, precision, google_chirp, ibm | none, HTTPS from the shared venv. gemini and ibm also need ffmpeg. aws_transcribe, zoom_scribe, qwen_audio and precision also need the aws CLI |
+| deepgram, gemini, mai_transcribe, elevenlabs, speechmatics, assemblyai, azure_speech, aws_transcribe, zoom_scribe, voxtral, grok, soniox, gladia, qwen_audio, precision, rev_ai, google_chirp, ibm | none, HTTPS from the shared venv. gemini and ibm also need ffmpeg. aws_transcribe, zoom_scribe, qwen_audio, precision and rev_ai also need the aws CLI |
 
 ## Commercial endpoints
 
@@ -182,6 +182,7 @@ Read the upstream terms before you run a row commercially.
 | `gladia` | a web API, called over HTTPS | the vendor's service | Gladia's terms apply to every call. The page read on 25 December 2026 names no ban on benchmarking |
 | `qwen_audio` | a web API, called over HTTPS | the vendor's service | Alibaba Cloud's product terms apply to every call. The page read on 25 December 2026 names no ban on benchmarking. A clause bars using its software to build a competitive product |
 | `precision` | a web API, called over HTTPS | the vendor's service | pyannoteAI's terms apply to every call. We did not find them on 25 December 2026 |
+| `rev_ai` | a web API, called over HTTPS | the vendor's service | Rev's terms apply to every call. The page read on 25 December 2026 names no ban on benchmarking |
 | `google_chirp` | a web API, called over HTTPS | the vendor's service | Google Cloud's terms apply to every call |
 | `ibm` | a web API, called over HTTPS | the vendor's service | IBM's terms apply to every call. Its general Cloud Services Agreement could not be read on 22 December 2026, and its federal versions name no ban on benchmarking |
 

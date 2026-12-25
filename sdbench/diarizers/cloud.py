@@ -787,6 +787,37 @@ class Precision(CloudDiarizer):
         return [Turn(t["speaker"], t["start"], t["end"]) for t in response["output"]["diarization"]]
 
 
+class RevAI(CloudDiarizer):
+    """Rev AI's async job. Words come in monologues, one speaker each."""
+
+    key_envs = ("REVAI_STT_API_KEY", "REVAI_ACCESS_TOKEN")
+    base = "https://api.rev.ai/speechtotext/v1/jobs"
+
+    def options(self) -> dict:
+        return {"language": self.params.get("language", "en")}
+
+    def request(self, audio: bytes, options: dict) -> dict:
+        auth, retries = {"Authorization": f"Bearer {self.key()}"}, self.params.get("retries", 5)
+        timeout_s = self.params.get("timeout_s", 7200)
+        get = lambda path, accept: post(f"{self.base}/{path}", None, {**auth, "Accept": accept}, timeout_s=300,
+                                        retries=retries, method="GET")
+        with s3_link(self.params, self.name, audio, timeout_s) as link:
+            job = post(self.base, json.dumps({**options, "source_config": {"url": link}}).encode(),
+                       {**auth, "Content-Type": "application/json"}, timeout_s=300, retries=retries)
+            wait(lambda: get(job["id"], "application/json"), lambda r: r.get("status"), "transcribed", ("failed",),
+                 timeout_s)
+        return get(f"{job['id']}/transcript", "application/vnd.rev.transcript.v1.0+json")
+
+    def words(self, response: dict) -> list[Turn]:
+        return [Turn(str(m["speaker"]), e["ts"], e["end_ts"], "".join(e["value"].split()))
+                for m in response.get("monologues") or [] for e in m.get("elements") or []
+                if e.get("type") == "text" and e.get("ts") is not None]
+
+    def turns(self, response: dict) -> list[Turn]:
+        return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
+                                self.params.get("max_gap_s", 0.2))
+
+
 class GoogleChirp(CloudDiarizer):
     """Google Cloud Speech-to-Text v2, Chirp 3 in a batch job with ``diarizationConfig``. Each word carries a speaker label.
 

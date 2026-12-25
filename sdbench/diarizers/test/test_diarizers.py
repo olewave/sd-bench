@@ -409,6 +409,20 @@ def test_precision_returns_overlapping_turns_as_they_come(tmp_path, monkeypatch)
     assert out.turns == [Turn("SPEAKER_00", 0, 2), Turn("SPEAKER_01", 1.5, 3)] and not out.words
 
 
+def test_rev_ai_reads_words_from_monologues(tmp_path, monkeypatch):
+    monkeypatch.setattr(cloud, "aws", lambda params, *args: {"text": "https://s3/x"})
+    monkeypatch.setenv("AWS_S3_BUCKET", "bucket")
+    word = lambda t, s, e: {"type": "text", "value": t, "ts": s, "end_ts": e}
+    sent = _stub(monkeypatch, tmp_path, "REVAI_ACCESS_TOKEN", [
+        {"id": "j1", "status": "in_progress"}, {"status": "in_progress"}, {"status": "transcribed"},
+        {"monologues": [{"speaker": 0, "elements": [word("hi", 0.0, 0.4), {"type": "punct", "value": " "},
+                                                    word("there", 0.5, 0.9)]},
+                        {"speaker": 1, "elements": [word("hello", 1.0, 1.5)]}]}])
+    out = cloud.RevAI("rev_ai", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    assert json.loads(sent[0][1])["source_config"] == {"url": "https://s3/x"} and sent[-1][0].endswith("j1/transcript")
+    assert out.turns == [Turn("0", 0.0, 0.9), Turn("1", 1.0, 1.5)]
+
+
 def test_google_chirp_uploads_runs_a_batch_job_and_deletes_the_audio(tmp_path, monkeypatch):
     monkeypatch.setenv("GOOGLE_STT_PROJECT_ID", "proj")
     monkeypatch.setenv("GOOGLE_STT_BUCKET", "bkt")
