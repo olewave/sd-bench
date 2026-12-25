@@ -2,9 +2,10 @@
 
 ## Unreleased
 
-- **The leaderboard is open.** It ranks thirteen systems on who spoke when,
-  and the ten that return words on who said what, scored by 0.6.0. The board
-  rules and the pre-release rules become version 1.0.0, with no rule changed.
+- **The leaderboard opens without ranks.** It scores thirteen systems on who
+  spoke when, and the ten that return words on who said what, with 0.6.0. It
+  lists them by company name. The board rules and the pre-release rules stay
+  drafts, version 0.2.0, while we collect feedback on them and on the metrics.
 - **The checklist bot skips our own branches.** It checks a pull request from a
   fork and skips one whose branch is in this repository. Before, it went by the
   author's membership, which GitHub hides when the membership is private.

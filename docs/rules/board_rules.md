@@ -1,6 +1,8 @@
 # SD-Bench board rules
 
-Version 1.0.0. 25 December 2026.
+Version 0.2.0, a draft open for feedback. 25 December 2026.
+
+The published board lists the systems by company name and doesn't rank them yet. Where a rule speaks of a rank or a rank range, it says how the board will work once it ranks. Tell us what to change in a [GitHub issue](https://github.com/olewave/sd-bench/issues).
 
 These rules decide which systems hold a row on the [SD-Bench leaderboard](https://olewave.com/en/leaderboard/sd-bench). They apply to every maker in the same way, for open and hosted systems alike. The [pre-release rules](prerelease_rules.md) cover scoring a model before its launch.
 
@@ -53,6 +55,6 @@ reads the same one.
 
 ## Changes
 
-- **1.0.0, 25 December 2026.** The board opens, with both tracks at once. The rules are no longer a draft, and no rule changes.
+- **0.2.0, 25 December 2026.** The board opens with both tracks, by company name and without ranks. The rules stay a draft while we collect feedback, so this replaces the 1.0.0 posted earlier the same day. No rule changes.
 - **0.1.1, 15 December 2026.** Rule 4 says we score each row's output exactly as its recipe returns it, with no step of ours added.
 - **0.1.0, 9 December 2026.** First draft, from the FA-Bench board rules 1.3.0. Rule 4 adds that no row is told the answer. Rule 7 counts a choice made on AMI test meetings whenever it was made. A section covers Olewave's own systems.
