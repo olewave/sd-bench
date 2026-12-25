@@ -28,6 +28,7 @@ answer itself is the vendor's JSON as returned, untouched.
 from __future__ import annotations
 
 import base64
+import contextlib
 import datetime
 import hashlib
 import json
@@ -38,6 +39,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 
 from sdbench.diarizers.base import DiarizerAdapter, DiarizerError, DiarizerOutput, turns_from_words
 from sdbench.schema import Turn
@@ -56,10 +58,11 @@ def bump(key: str, by: float = 1) -> None:
 
 
 def post(url: str, data: bytes | None, headers: dict[str, str], timeout_s: float, retries: int,
-         method: str = "POST") -> dict:
+         method: str = "POST", status_header: str | None = None) -> dict:
     """One request, POST unless told otherwise, JSON back, with a wait that doubles on the retryable statuses.
 
     A 400 or a 401 is never retried. Retrying those burns money for nothing.
+    ``status_header`` names a response header to return as ``status``, for an API that keeps its status there.
     """
     # ponytail: bare retry, no Retry-After, no jitter. Port the rest of
     # fabench/timestamp_asrs/cloud/http.py if a vendor starts sending Retry-After.
@@ -68,6 +71,8 @@ def post(url: str, data: bytes | None, headers: dict[str, str], timeout_s: float
         try:
             req = urllib.request.Request(url, data=data, headers=headers, method=method)
             with urllib.request.urlopen(req, timeout=timeout_s) as r:
+                if status_header:  # the body may be empty
+                    return {**json.loads(r.read() or b"{}"), "status": r.headers.get(status_header)}
                 return json.loads(r.read())
         except urllib.error.HTTPError as e:
             if e.code not in RETRY_STATUS or attempt == retries:
@@ -121,6 +126,24 @@ def aws(params: dict, *args: str) -> dict:
         raise DiarizerError(f"aws {args[0]} {args[1]}: {r.stderr.strip()[:300]}")
     out = r.stdout.strip()
     return {} if not out else json.loads(out) if out[0] in "{[" else {"text": out}
+
+
+@contextlib.contextmanager
+def s3_link(params: dict, name: str, audio: bytes, expires_s: int = 3600):
+    """A link to the WAV in the recipe's S3 bucket, for an API that reads audio from a URL. Deleted on the way out."""
+    bucket = params.get("bucket") or os.environ.get("AWS_S3_BUCKET")
+    if not bucket:
+        raise DiarizerError("no bucket. Set AWS_S3_BUCKET in .sdbench.env")
+    uri = f"s3://{bucket}/sdbench/{name}/{hashlib.sha256(audio).hexdigest()[:24]}.wav"
+    with tempfile.NamedTemporaryFile(suffix=".wav") as f:
+        f.write(audio)
+        f.flush()
+        aws(params, "s3", "cp", "--only-show-errors", f.name, uri)
+    try:
+        yield aws(params, "s3", "presign", uri, "--expires-in", str(expires_s))["text"]
+    finally:  # the audio is not left in the bucket
+        with contextlib.suppress(DiarizerError):
+            aws(params, "s3", "rm", "--only-show-errors", uri)
 
 
 def flac(audio: bytes) -> bytes:
@@ -553,29 +576,61 @@ class ZoomScribe(CloudDiarizer):
 
     def request(self, audio: bytes, options: dict) -> dict:
         key = self.key()
-        bucket = self.params.get("bucket") or os.environ.get("AWS_S3_BUCKET")
-        if not bucket:
-            raise DiarizerError("no bucket. Set AWS_S3_BUCKET in .sdbench.env")
-        uri = f"s3://{bucket}/sdbench/{self.name}/{hashlib.sha256(audio).hexdigest()[:24]}.wav"
-        with tempfile.NamedTemporaryFile(suffix=".wav") as f:
-            f.write(audio)
-            f.flush()
-            aws(self.params, "s3", "cp", "--only-show-errors", f.name, uri)
-        try:
-            link = aws(self.params, "s3", "presign", uri, "--expires-in", "3600")["text"]
+        with s3_link(self.params, self.name, audio) as link:
             return post(self.url, json.dumps({"file": link, "config": options}).encode(),
                         {"x-api-key": key, "Content-Type": "application/json"},
                         timeout_s=self.params.get("timeout_s", 1800), retries=self.params.get("retries", 5))
-        finally:  # the audio is not left in the bucket
-            try:
-                aws(self.params, "s3", "rm", "--only-show-errors", uri)
-            except DiarizerError:
-                pass
 
     def words(self, response: dict) -> list[Turn]:
         return [Turn(seg["speaker"], float(w["start"]), float(w["end"]), "".join(str(w.get("word", "")).split()))
                 for seg in (response.get("result") or {}).get("segments") or [] if seg.get("speaker")
                 for w in seg.get("words") or []]
+
+    def turns(self, response: dict) -> list[Turn]:
+        return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
+                                self.params.get("max_gap_s", 0.2))
+
+
+class SeedASR(CloudDiarizer):
+    """ByteDance Seed ASR on BytePlus, a standard-mode job with ``enable_speaker_info`` on.
+
+    Speakers come on utterances, so each word takes its utterance's. The job reads the
+    audio from a URL, up to 5 hours and 512 MB, so the WAV goes behind an S3 link.
+    """
+
+    key_envs = ("BYTEPLUS_STT_API_KEY", "BYTEPLUS_API_KEY")
+    base = "https://voice.ap-southeast-1.bytepluses.com/api/v3/auc/bigmodel"
+    done, pending = "20000000", ("20000001", "20000002")  # processing, queued
+
+    def options(self) -> dict:
+        p = self.params
+        return {"resource_id": p.get("resource_id", "volc.seedasr.auc"), "language": p.get("language", "en"),
+                "request": {"model_name": "bigmodel", "enable_speaker_info": True, "show_utterances": True}}
+
+    def request(self, audio: bytes, options: dict) -> dict:
+        headers = {"X-Api-Key": self.key(), "X-Api-Resource-Id": options["resource_id"],
+                   "X-Api-Request-Id": str(uuid.uuid4()), "X-Api-Sequence": "-1", "Content-Type": "application/json"}
+        timeout_s = self.params.get("timeout_s", 10800)
+        call = lambda path, body: post(f"{self.base}/{path}", json.dumps(body).encode(), headers, timeout_s=300,
+                                       retries=self.params.get("retries", 5), status_header="X-Api-Status-Code")
+        with s3_link(self.params, self.name, audio, timeout_s) as link:
+            sent = call("submit", {"audio": {"url": link, "format": "wav", "language": options["language"]},
+                                   "request": options["request"]})
+            if sent["status"] != self.done:
+                raise DiarizerError(f"submit refused: {json.dumps(sent)[:300]}")
+            r = wait(lambda: call("query", {}),
+                     lambda r: r["status"] if r["status"] in (self.done, *self.pending) else "failed",
+                     self.done, ("failed",), timeout_s)
+        del r["status"]  # ours, from the header. The cache keeps the vendor's JSON
+        return r
+
+    def words(self, response: dict) -> list[Turn]:
+        # the space between two words comes as an item of its own, timed -1
+        return [Turn(str(u["additions"]["speaker"]), w["start_time"] / 1000, w["end_time"] / 1000,
+                     "".join(w["text"].split()))
+                for u in (response.get("result") or {}).get("utterances") or []
+                if (u.get("additions") or {}).get("speaker")
+                for w in u.get("words") or [] if w["start_time"] >= 0 and w["text"].strip()]
 
     def turns(self, response: dict) -> list[Turn]:
         return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],

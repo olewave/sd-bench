@@ -1,0 +1,25 @@
+system: "Seed ASR 2.5"
+version: "Seed ASR 2.5, standard mode"
+maker: "ByteDance"
+filled_by: "Wei Chu (@weiwchu), Olewave, from ByteDance's and BytePlus's public pages, until ByteDance files its own"
+date: "2026-12-25"
+
+# No page found names Seed ASR 2.5's training data. The 2024 Seed-ASR paper is
+# about an earlier model. It names no training corpus, and reports a word error
+# rate on AMI's headset audio, without naming the split or saying whether the
+# score chose anything. So every answer is "not disclosed". The row has not run
+# yet, so no setting has been chosen. max_gap_s is chosen on AMI dev when it
+# runs, and listed here then.
+sources:
+  docs: "https://docs.byteplus.com/en/docs/byteplusvoice/asraudiofile"
+  product: "https://www.byteplus.com/en/product/seedspeech"
+  paper: "https://arxiv.org/abs/2407.04675"
+
+datasets:
+  en/ami: {answer: "not disclosed"}
+
+settings_chosen: []
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.
