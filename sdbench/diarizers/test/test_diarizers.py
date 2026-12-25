@@ -379,6 +379,24 @@ def test_gladia_uploads_then_polls_and_keeps_speaker_zero(tmp_path, monkeypatch)
     assert [w.word for w in out.words] == ["hi", "there", "hello"]
 
 
+def test_qwen_audio_reads_the_signed_result_without_the_key(tmp_path, monkeypatch):
+    monkeypatch.setattr(cloud, "aws", lambda params, *args: {"text": "https://s3/x"})
+    monkeypatch.setenv("AWS_S3_BUCKET", "bucket")
+    monkeypatch.setenv("ALIBABA_STT_BASE_URL", "https://ws.example.com/")
+    word = lambda t, s, e: {"text": t, "begin_time": s, "end_time": e}
+    sent = _stub(monkeypatch, tmp_path, "DASHSCOPE_API_KEY", [
+        {"output": {"task_id": "t1", "task_status": "PENDING"}}, {"output": {"task_status": "RUNNING"}},
+        {"output": {"task_status": "SUCCEEDED", "results": [
+            {"subtask_status": "SUCCEEDED", "transcription_url": "https://oss/r.json"}]}},
+        {"transcripts": [{"sentences": [{"speaker_id": 0, "words": [word("hi ", 0, 400), word("there", 500, 900)]},
+                                        {"speaker_id": 1, "words": [word("hello", 1000, 1500)]}]}]}])
+    out = cloud.QwenAudio("qwen_audio", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    body = json.loads(sent[0][1])
+    assert body["input"]["file_urls"] == ["https://s3/x"] and body["parameters"] == {"diarization_enabled": True}
+    assert sent[-1][0] == "https://oss/r.json"
+    assert out.turns == [Turn("0", 0.0, 0.9), Turn("1", 1.0, 1.5)]
+
+
 def test_google_chirp_uploads_runs_a_batch_job_and_deletes_the_audio(tmp_path, monkeypatch):
     monkeypatch.setenv("GOOGLE_STT_PROJECT_ID", "proj")
     monkeypatch.setenv("GOOGLE_STT_BUCKET", "bkt")

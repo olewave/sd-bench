@@ -28,6 +28,7 @@ answer itself is the vendor's JSON as returned, untouched.
 from __future__ import annotations
 
 import base64
+import contextlib
 import datetime
 import hashlib
 import json
@@ -128,6 +129,24 @@ def spread(speaker, start: float, end: float, text: str) -> list[Turn]:
     words = text.split()
     step = (end - start) / max(1, len(words))
     return [Turn(str(speaker), start + i * step, start + (i + 1) * step, w) for i, w in enumerate(words)]
+
+
+@contextlib.contextmanager
+def s3_link(params: dict, name: str, audio: bytes, expires_s: int = 3600):
+    """A link to the WAV in the recipe's S3 bucket, for an API that reads audio from a URL. Deleted on the way out."""
+    bucket = params.get("bucket") or os.environ.get("AWS_S3_BUCKET")
+    if not bucket:
+        raise DiarizerError("no bucket. Set AWS_S3_BUCKET in .sdbench.env")
+    uri = f"s3://{bucket}/sdbench/{name}/{hashlib.sha256(audio).hexdigest()[:24]}.wav"
+    with tempfile.NamedTemporaryFile(suffix=".wav") as f:
+        f.write(audio)
+        f.flush()
+        aws(params, "s3", "cp", "--only-show-errors", f.name, uri)
+    try:
+        yield aws(params, "s3", "presign", uri, "--expires-in", str(expires_s))["text"]
+    finally:  # the audio is not left in the bucket
+        with contextlib.suppress(DiarizerError):
+            aws(params, "s3", "rm", "--only-show-errors", uri)
 
 
 def flac(audio: bytes) -> bytes:
@@ -560,24 +579,10 @@ class ZoomScribe(CloudDiarizer):
 
     def request(self, audio: bytes, options: dict) -> dict:
         key = self.key()
-        bucket = self.params.get("bucket") or os.environ.get("AWS_S3_BUCKET")
-        if not bucket:
-            raise DiarizerError("no bucket. Set AWS_S3_BUCKET in .sdbench.env")
-        uri = f"s3://{bucket}/sdbench/{self.name}/{hashlib.sha256(audio).hexdigest()[:24]}.wav"
-        with tempfile.NamedTemporaryFile(suffix=".wav") as f:
-            f.write(audio)
-            f.flush()
-            aws(self.params, "s3", "cp", "--only-show-errors", f.name, uri)
-        try:
-            link = aws(self.params, "s3", "presign", uri, "--expires-in", "3600")["text"]
+        with s3_link(self.params, self.name, audio) as link:
             return post(self.url, json.dumps({"file": link, "config": options}).encode(),
                         {"x-api-key": key, "Content-Type": "application/json"},
                         timeout_s=self.params.get("timeout_s", 1800), retries=self.params.get("retries", 5))
-        finally:  # the audio is not left in the bucket
-            try:
-                aws(self.params, "s3", "rm", "--only-show-errors", uri)
-            except DiarizerError:
-                pass
 
     def words(self, response: dict) -> list[Turn]:
         return [Turn(seg["speaker"], float(w["start"]), float(w["end"]), "".join(str(w.get("word", "")).split()))
@@ -712,6 +717,47 @@ class Gladia(CloudDiarizer):
         found = ((response.get("result") or {}).get("transcription") or {}).get("utterances") or []
         return [Turn(str(u["speaker"]), w["start"], w["end"], "".join(w["word"].split()))
                 for u in found if u.get("speaker") is not None for w in u.get("words") or []]
+
+    def turns(self, response: dict) -> list[Turn]:
+        return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
+                                self.params.get("max_gap_s", 0.2))
+
+
+class QwenAudio(CloudDiarizer):
+    """Alibaba Model Studio's file transcription with diarization on. Each word takes its sentence's speaker."""
+
+    key_envs = ("ALIBABA_STT_API_KEY", "DASHSCOPE_API_KEY")
+
+    def options(self) -> dict:
+        return {"model": self.params.get("model", "qwen-audio-3.1-asr-flash-filetrans"),
+                "parameters": {"diarization_enabled": True}}
+
+    def request(self, audio: bytes, options: dict) -> dict:
+        base = os.environ.get("ALIBABA_STT_BASE_URL", "").rstrip("/")
+        if not base:
+            raise DiarizerError("no address. Set ALIBABA_STT_BASE_URL in .sdbench.env, "
+                                "https://<WorkspaceId>.ap-southeast-1.maas.aliyuncs.com")
+        auth, retries = {"Authorization": f"Bearer {self.key()}"}, self.params.get("retries", 5)
+        timeout_s = self.params.get("timeout_s", 7200)
+        with s3_link(self.params, self.name, audio, timeout_s) as link:
+            job = post(f"{base}/api/v1/services/audio/asr/transcription",
+                       json.dumps({**options, "input": {"file_urls": [link]}}).encode(),
+                       {**auth, "Content-Type": "application/json", "X-DashScope-Async": "enable"},
+                       timeout_s=300, retries=retries)
+            done = wait(lambda: post(f"{base}/api/v1/tasks/{job['output']['task_id']}", None, auth, timeout_s=300,
+                                     retries=retries, method="GET"),
+                        lambda r: r["output"].get("task_status"), "SUCCEEDED", ("FAILED", "CANCELED", "UNKNOWN"),
+                        timeout_s)
+        result = done["output"]["results"][0]
+        if result.get("subtask_status") != "SUCCEEDED":
+            raise DiarizerError(f"the file failed: {json.dumps(result)[:300]}")
+        # the transcript waits behind a signed link, which takes no key
+        return post(result["transcription_url"], None, {}, timeout_s=300, retries=retries, method="GET")
+
+    def words(self, response: dict) -> list[Turn]:
+        return [Turn(str(s["speaker_id"]), w["begin_time"] / 1000, w["end_time"] / 1000, "".join(w["text"].split()))
+                for t in response.get("transcripts") or [] for s in t.get("sentences") or []
+                if s.get("speaker_id") is not None for w in s.get("words") or [] if w["text"].strip()]
 
     def turns(self, response: dict) -> list[Turn]:
         return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],

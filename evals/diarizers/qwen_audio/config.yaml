@@ -1,0 +1,31 @@
+# Qwen-Audio-3.1-ASR-Flash, by Alibaba Cloud. TRACK 1, COMMERCIAL. NOT RUN YET.
+#
+# A Model Studio file transcription with diarization on, in the Singapore region.
+# The job reads the audio from a URL, so the WAV goes behind an S3 link and is
+# deleted after the answer. Speakers come back on sentences, so each word takes
+# its sentence's speaker, and Track 1 joins the words into turns.
+#
+# CREDENTIAL: ALIBABA_STT_API_KEY (or DASHSCOPE_API_KEY) and ALIBABA_STT_BASE_URL, plus AWS_ACCESS_KEY_ID,
+# AWS_SECRET_ACCESS_KEY, AWS_REGION and AWS_S3_BUCKET for the link,
+# from the environment or .sdbench.env (gitignored). Never put a key in this
+# file. It is tracked and public.
+# https://www.alibabacloud.com/help/en/model-studio/recording-file-recognition
+#
+# NOT REPRODUCIBLE THE WAY AN OPEN CHECKPOINT IS. See the Deepgram recipe for why
+# `access: commercial` is declared here.
+#
+# NO SPEAKER COUNT IS SENT, so the service decides.
+name: qwen_audio
+adapter: qwen_audio
+access: commercial
+version: "qwen-audio-3.1-asr-flash-filetrans"
+params:
+  model: qwen-audio-3.1-asr-flash-filetrans
+  timeout_s: 7200
+  # THE ROW'S ONE SETTING, as in the Deepgram recipe. To be chosen by a sweep on
+  # AMI dev from 0 to 2 s.
+  max_gap_s: 0.2
+  retries: 5
+  cache: true
+  # Uncomment to cap spend while testing a new key.
+  # max_calls: 2
