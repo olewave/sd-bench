@@ -16,7 +16,7 @@ of them is the person who said it and each of them is talking during it, inside 
 reference speakers so that the most words are right.
 
     WDER (AA)       wder_aa_pct      (wrong + missed) / scored words, as Artificial Analysis ranks
-    WDER (Google)   wder_google_pct  wrong / (right + wrong), as El Shafey et al. (2019) define it
+    WDER            wder_google_pct  wrong / (right + wrong), as El Shafey et al. (2019) define it
 
 The 2019 formula counts only the words aligned between two transcripts. A diarizer returns no
 words, so each reference word stands in for the system's own, and a missed word is a deletion,
@@ -28,12 +28,12 @@ are joined in time order on both sides, and speakers are paired one to one with 
 errors. The four versions differ in two things, whether two words may align at any distance in
 time, and what a right word under the wrong speaker costs.
 
-    cpWER (CHiME-6)    cpwer_chime_pct    times ignored, a wrong-speaker word costs 2
+    cpWER              cpwer_chime_pct    times ignored, a wrong-speaker word costs 2
     cpWER (AA)         cpwer_aa_pct       times ignored, a wrong-speaker word costs 1
-    tcpWER (CHiME-8)   tcpwer_chime_pct   words align only within 5 s, it costs 2
+    tcpWER             tcpwer_chime_pct   words align only within 5 s, it costs 2
     tcpWER (AA)        tcpwer_aa_pct      words align only within 5 s, it costs 1
 
-cpWER (CHiME-6) is the challenge's own (Watanabe et al., 2020). tcpWER (CHiME-8) adds the 5 s
+cpWER is the challenge's own (Watanabe et al., 2020). tcpWER adds the 5 s
 collar of von Neumann et al. (2023), the setting CHiME-8 ranks on. In both, a right word under
 the wrong speaker is a deletion and an insertion. Each AA version aligns the words its CHiME
 version leaves over a second time, across all speakers in time order, and within the same 5 s

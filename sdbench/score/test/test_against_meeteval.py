@@ -3,7 +3,7 @@
 """cpWER and tcpWER here against MeetEval, the toolkit of the tcpWER paper.
 
 Skipped unless meeteval is installed, which the core install never needs. On 300 random
-recordings cpWER (CHiME-6) equals MeetEval's cpwer, and tcpWER (CHiME-8) equals MeetEval's tcpwer
+recordings cpWER equals MeetEval's cpwer, and tcpWER equals MeetEval's tcpwer
 with a 5 s collar, each word its own segment. The second pass of the AA versions has no outside
 reference. It can only lower the errors of its CHiME version, and the hand-made cases in
 sdbench/test/ fix what it must give.

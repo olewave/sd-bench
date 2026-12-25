@@ -82,12 +82,12 @@ def describe(row: dict) -> str:
         return "n/a" if x is None else f"{x:.2f}%"
 
     cp = ("" if row["cpwer_aa_pct"] is None else
-          f"cpWER (CHiME-6) {pct(row['cpwer_chime_pct'])}, cpWER (AA) {pct(row['cpwer_aa_pct'])}, "
-          f"tcpWER (CHiME-8) {pct(row['tcpwer_chime_pct'])}, tcpWER (AA) {pct(row['tcpwer_aa_pct'])}   ")
+          f"cpWER {pct(row['cpwer_chime_pct'])}, cpWER (AA) {pct(row['cpwer_aa_pct'])}, "
+          f"tcpWER {pct(row['tcpwer_chime_pct'])}, tcpWER (AA) {pct(row['tcpwer_aa_pct'])}   ")
     return (f"DER {row['der_pct']:.2f}%  (missed {row['miss_pct']:.2f}, false alarm "
             f"{row['fa_pct']:.2f}, confusion {row['conf_pct']:.2f})   JER {row['jer_pct']:.2f}%   "
             f"boundary F1 {row['bf1_pct']:.2f}%   "
-            f"WDER (AA) {pct(row['wder_aa_pct'])}, WDER (Google) {pct(row['wder_google_pct'])}   {cp}"
+            f"WDER (AA) {pct(row['wder_aa_pct'])}, WDER {pct(row['wder_google_pct'])}   {cp}"
             f"{row['n_recordings']} recordings, {row['n_absent']} absent, "
             f"{row['ref_speech_s'] / 3600:.2f} h of reference speech")
 

@@ -34,14 +34,14 @@ and [one distant microphone](records/README.md#the-two-conditions)
 the two numbers is what the room costs. Systems are scored in **two tracks
 that never share a leaderboard**. A diarizer returns speaker turns, so only its
 answer to who spoke when is tested. A speaker-attributed ASR returns words with
-a speaker on each, so its score carries its recognition error too. Track 1 is
-in this release. Track 2 follows.
+a speaker on each, so its score carries its recognition error too. This release
+scores both.
 
 **No system is told the answer.** A row never receives the number of speakers,
 the speech regions or any other part of the reference. Every run is
 reproducible from a single command.
 
-**Three systems scored**, all of them open models.
+**Thirteen systems scored**, three open models and ten commercial APIs.
 
 - **Diarizers**, returning speaker turns.
   [DiariZen](https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md-v2) of BUT Speech@FIT ·
@@ -264,7 +264,7 @@ Rich Transcription evaluations, where DER began.
     scored word, as the
     [Artificial Analysis Diarization Index](https://artificialanalysis.ai/articles/artificial-analysis-diarization-index)
     v1.1 does. AA is Artificial Analysis.
-  - **WDER (Google)**, `wder_google_pct`, counts wrong words over the words a
+  - **WDER**, `wder_google_pct`, counts wrong words over the words a
     system gives to someone, the formula of El Shafey et al. at Google
     ([arXiv 1907.05337](https://arxiv.org/abs/1907.05337)). The formula scores
     the words aligned between two transcripts. A diarizer returns no words, so
@@ -279,22 +279,22 @@ Rich Transcription evaluations, where DER began.
 
   | | A right word under the wrong speaker costs two | It costs one |
   |---|---|---|
-  | Times ignored | cpWER (CHiME-6), `cpwer_chime_pct` | cpWER (AA), `cpwer_aa_pct` |
-  | Words align only within 5 s | tcpWER (CHiME-8), `tcpwer_chime_pct` | tcpWER (AA), `tcpwer_aa_pct` |
+  | Times ignored | cpWER, `cpwer_chime_pct` | cpWER (AA), `cpwer_aa_pct` |
+  | Words align only within 5 s | tcpWER, `tcpwer_chime_pct` | tcpWER (AA), `tcpwer_aa_pct` |
 
-  - **cpWER (CHiME-6)** is the CHiME-6 challenge's own (Watanabe et al.,
+  - **cpWER** is the CHiME-6 challenge's own (Watanabe et al.,
     [arXiv 2004.09249](https://arxiv.org/abs/2004.09249)). A right word under
     the wrong speaker is a deletion and an insertion.
-  - **tcpWER (CHiME-8)** adds the 5 s collar of von Neumann et al.
+  - **tcpWER** adds the 5 s collar of von Neumann et al.
     ([arXiv 2307.11394](https://arxiv.org/abs/2307.11394)), the setting the
     CHiME-8 challenge ranks on
     ([arXiv 2407.16447](https://arxiv.org/abs/2407.16447)).
   - **tcpWER (AA)** is what Artificial Analysis publishes as its cpWER. The
-    words tcpWER (CHiME-8) leaves over are aligned again across all speakers,
+    words tcpWER leaves over are aligned again across all speakers,
     in time order and within the same 5 s. A right word under another speaker
     costs one error there, as does a different word, so leaving a word out
     never scores better than giving it to the wrong person.
-  - **cpWER (AA)** runs the same second pass after cpWER (CHiME-6), with no
+  - **cpWER (AA)** runs the same second pass after cpWER, with no
     time limit.
 - **Counts.** `ref_speech_s` is the denominator, the reference speech outside
   the unscored zones. `ref_words` is the denominator of the word scores, the
@@ -316,10 +316,7 @@ of speakers.
 The roster is listed at the top. Every system on it but Google Chirp 3 has run on AMI dev
 and test, each on the headset mix and on the distant microphone, and is scored
 against the reference that ships here. Their numbers go on the leaderboard
-with the first snapshot. Deepgram Nova-3, Gemini Transcribe 1 and MAI-Transcribe
-2.5 are the first commercial APIs to run, on 22 December 2026. ElevenLabs Scribe
-v3, Speechmatics Enhanced, AssemblyAI STT-3.7, Azure Speech, Amazon Transcribe,
-Zoom Scribe Pro and IBM Watson Speech to Text ran on 22 December 2026. Each
+with the first snapshot. The ten commercial APIs ran on 22 December 2026, and each
 answer is what its endpoint returned that day.
 
 **Olign gives accurate and cost-effective forced alignment and ASR with
@@ -349,7 +346,7 @@ and the AMI reference keeps its licence, CC BY 4.0, beside it.
 SD-Bench is a name of Olewave, LLC. Results that Olewave runs under the
 published protocol are SD-Bench results. Results you produce with this code
 are welcome, and you can describe them as scored with the SD-Bench scorer,
-version 0.5. The Apache 2.0 license covers the code. The name stays with
+version 0.6. The Apache 2.0 license covers the code. The name stays with
 Olewave.
 
 ### What this repository leaves out, and why

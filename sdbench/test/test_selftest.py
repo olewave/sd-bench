@@ -100,7 +100,7 @@ def test_the_chime_versions_count_a_word_under_the_wrong_speaker_twice_and_aa_on
     moved = hyp(*said, ("x", 3, "on"), ("y", 4, "the"), ("y", 5, "mat"))
     dropped = hyp(*said, ("y", 4, "the"), ("y", 5, "mat"))
     late = hyp(*said, ("y", 13, "on"), ("y", 14, "the"), ("y", 15, "mat"))  # B's words 10 s late
-    def errors(hyp):  # cpWER (CHiME-6), cpWER (AA), tcpWER (CHiME-8), tcpWER (AA)
+    def errors(hyp):  # cpWER, cpWER (AA), tcpWER, tcpWER (AA)
         e = cp_errors(ref, hyp)
         return e["cp_chime_err"], e["cp_aa_err"], e["tcp_chime_err"], e["tcp_aa_err"]
 

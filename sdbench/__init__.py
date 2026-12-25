@@ -8,4 +8,4 @@ several people, against the speaker turns of the corpus's own annotation, on a
 near and on a distant microphone.
 """
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
