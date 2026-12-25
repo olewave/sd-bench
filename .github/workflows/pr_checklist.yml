@@ -26,7 +26,9 @@ concurrency:
 
 jobs:
   checklist:
-    if: ${{ !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association) }}
+    # A branch in this repository takes write access, so it is ours. author_association
+    # can't tell, since it calls a member with a private membership a contributor.
+    if: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

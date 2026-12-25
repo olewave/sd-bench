@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **The checklist bot skips our own branches.** It checks a pull request from a
+  fork and skips one whose branch is in this repository. Before, it went by the
+  author's membership, which GitHub hides when the membership is private.
+
 ## 0.6.0, 25 December 2026
 
 Ten commercial APIs join the three open diarizers, each run on AMI dev and
