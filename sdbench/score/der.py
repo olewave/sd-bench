@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """Diarization error rate, Jaccard error rate and speaker-labelled boundary F1, the numbers of Track 1.
-score_cell adds the word scores of words.py, WDER, cpWER and tcpWER, to the same row.
+score_cell adds the speaker count errors and the word scores of words.py, WDER, cpWER and tcpWER, to the same row.
 
 One setting holds for every row. There is no collar around a reference
 boundary, and speech where two people talk at once is scored for both of them,
@@ -35,6 +35,9 @@ each times the stretch's length, over the total reference speech time.
 JER follows DIHARD II. Each reference speaker is paired with the system
 speaker that gives the best total Jaccard index, one to one, and its error is
 one minus that index. A reference speaker left without a partner has error 1.
+
+The speaker count error of a recording is the system's number of speakers minus
+the reference's. A system speaker counts however little it says.
 """
 
 from __future__ import annotations
@@ -213,6 +216,7 @@ def score_cell(ref: dict[str, list[Turn]], hyp: dict[str, list[Turn]],
     def pct(x: float, over: float) -> float | None:
         return round(100.0 * x / over, 4) if over else None
 
+    off = [r["n_hyp_spk"] - r["n_ref_spk"] for r in per]
     heard = tot["w_right"] + tot["w_wrong"]
     n_words = heard + tot["w_missed"]
     row = {
@@ -222,6 +226,9 @@ def score_cell(ref: dict[str, list[Turn]], hyp: dict[str, list[Turn]],
         "conf_pct": pct(tot["conf_s"], tot["ref_s"]),
         "jer_pct": pct(tot["jer_sum"], tot["n_ref_spk"]),
         "bf1_pct": pct(2 * tot["bnd_hit"], tot["bnd_ref"] + tot["bnd_hyp"]),
+        "spk_mae": round(sum(map(abs, off)) / len(off), 4),
+        "spk_bias": round(sum(off) / len(off), 4),
+        "spk_exact_pct": pct(off.count(0), len(off)),
         "wder_aa_pct": pct(tot["w_wrong"] + tot["w_missed"], n_words),
         "wder_google_pct": pct(tot["w_wrong"], heard),
         "cpwer_chime_pct": pct(tot["cp_chime_err"], n_words) if hyp_words else None,

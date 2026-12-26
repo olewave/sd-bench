@@ -255,6 +255,21 @@ Rich Transcription evaluations, where DER began.
   little there. Here every turn edge counts the same. The 0.25 s is NIST's
   collar width, and on AMI it covers 93 to 95% of the disagreement between
   two independent forced aligners.
+- **Speaker count error**, in three numbers. A meeting's error is the number of
+  speakers the system reports minus the number in the reference, and every
+  meeting weighs the same.
+  - **Mean absolute error**, `spk_mae`, is how many speakers the count is off
+    by, whichever way.
+  - **Bias**, `spk_bias`, keeps the sign. Above zero the system reports too
+    many people, and below zero too few. Errors in both directions cancel
+    here, so read it beside the mean absolute error.
+  - **Exact count**, `spk_exact_pct`, is the share of meetings with the right
+    number.
+
+  A system speaker counts however little it says, so one stray label costs a
+  full speaker. A meeting the system returned nothing for counts as zero
+  speakers. Nearly every AMI meeting has four people, so on AMI these numbers
+  say little about how a system copes with other group sizes.
 - **Word diarization error rate**, in two versions. WDER asks who said each
   word of the reference, so a system's turn edges matter only where they leave
   a word with no speaker at all. Each scored word goes to the system speaker
