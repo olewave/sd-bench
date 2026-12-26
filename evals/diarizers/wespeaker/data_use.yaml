@@ -1,0 +1,39 @@
+system: "WeSpeaker"
+version: "voxceleb_resnet221_LM at 26732f43, code 9fecd6c"
+maker: "WeNet, WeSpeaker"
+filled_by: "Wei Chu (@weiwchu), Olewave, from the model's training config, the toolkit's code and Silero's README, until WeNet files its own"
+date: "2026-12-26"
+
+# The speaker model was trained on VoxCeleb2 dev with MUSAN noise and simulated
+# rooms, by its training config. The toolkit finds speech with Silero VAD, whose
+# README says "huge corpora" and doesn't list them. A voice activity model counts
+# as part of the system, so no answer can be a No.
+sources:
+  model_config: "https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet221-LM/blob/26732f43821f238bfb258c5ef54924a798e62118/voxceleb_resnet221_LM.yaml"
+  code: "https://github.com/wenet-e2e/wespeaker/tree/9fecd6cb4f47475d01761d87c826298dff4ef18c"
+  vad_readme: "https://github.com/snakers4/silero-vad"
+
+datasets:
+  en/ami:
+    train:
+      answer: "not disclosed"
+      source: vad_readme
+      note: "The speaker model used no AMI data. Silero VAD's training data isn't listed."
+    dev:
+      answer: "not disclosed"
+      source: vad_readme
+      note: "The speaker model used no AMI data. Silero VAD's training data isn't listed."
+    test_training:
+      answer: "not disclosed"
+      source: vad_readme
+      note: "The speaker model used no AMI data. Silero VAD's training data isn't listed."
+    test_tuning:
+      answer: "not disclosed"
+      source: vad_readme
+      note: "The speaker model used no AMI data. Silero VAD's training data isn't listed."
+
+settings_chosen: []
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.

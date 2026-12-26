@@ -84,7 +84,7 @@ refuses to run without it.
 | Tool | Interpreter |
 |---|---|
 | pyannote, nemotron, nemotron_transcribe, moss, fun_asr | `<tool>/venv` |
-| diarizen | `<tool>/venv`, with its code checked out in `<tool>/repo` |
+| diarizen, wespeaker | `<tool>/venv`, with its code checked out in `<tool>/repo` |
 | deepgram, gemini, mai_transcribe, elevenlabs, speechmatics, assemblyai, azure_speech, aws_transcribe, zoom_scribe, google_chirp, ibm | none, HTTPS from the shared venv. gemini and ibm also need ffmpeg. aws_transcribe and zoom_scribe also need the aws CLI |
 
 ## Commercial endpoints
@@ -170,6 +170,7 @@ Read the upstream terms before you run a row commercially.
 | `nemotron_transcribe` | NeMo, Apache 2.0, served by vLLM | nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B, OpenMDW 1.1 | not gated. Needs one GPU with 80 GB or more, and 67 GB of disk for the weights |
 | `moss` | MOSS-Transcribe-Diarize, Apache 2.0 | OpenMOSS-Team/MOSS-Transcribe-Diarize, Apache 2.0 | not gated. It runs the model code of its Hugging Face page, at a fixed commit |
 | `fun_asr` | FunASR, MIT | FunAudioLLM/Fun-ASR-Nano-2512, funasr/fsmn-vad and funasr/campplus, all Apache 2.0 | not gated |
+| `wespeaker` | WeSpeaker, Apache 2.0 | Wespeaker/wespeaker-voxceleb-resnet221-LM, Apache 2.0, and Silero VAD, MIT | not gated |
 | `deepgram` | a web API, called over HTTPS | the vendor's service | the vendor's terms of service apply to every call |
 | `gemini` | a web API, called over HTTPS | the vendor's service | the Gemini API terms apply to every call. Use a paid tier, since Google may use free-tier input to improve its products |
 | `mai_transcribe` | a web API, called over HTTPS | the vendor's service | Microsoft's terms for Azure apply to every call. A customer who offers a competing service and publishes benchmarks of it waives its own benchmark restrictions toward Microsoft |
