@@ -759,9 +759,21 @@ class QwenAudio(CloudDiarizer):
         return {**out, "usage": done.get("usage")}  # the tokens it bills
 
     def words(self, response: dict) -> list[Turn]:
-        return [Turn(str(s["speaker_id"]), w["begin_time"] / 1000, w["end_time"] / 1000, "".join(w["text"].split()))
-                for t in response.get("transcripts") or [] for s in t.get("sentences") or []
-                if s.get("speaker_id") is not None for w in s.get("words") or [] if w["text"].strip()]
+        """A piece with no space before it carries on the word before, so " We", "'" and "re" are one word."""
+        out = []
+        for t in response.get("transcripts") or []:
+            for s in t.get("sentences") or []:
+                if s.get("speaker_id") is None:
+                    continue
+                new = True
+                for w in s.get("words") or []:
+                    text = "".join(w["text"].split())
+                    if text and (new or w["text"][0].isspace()):
+                        out.append(Turn(str(s["speaker_id"]), w["begin_time"] / 1000, w["end_time"] / 1000, text))
+                    elif text:
+                        out[-1] = Turn(out[-1].speaker, out[-1].start, w["end_time"] / 1000, out[-1].word + text)
+                    new = (new and not text) or (w.get("punctuation") or "")[-1:].isspace()
+        return out
 
     def turns(self, response: dict) -> list[Turn]:
         return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],

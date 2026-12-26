@@ -388,7 +388,7 @@ def test_qwen_audio_reads_the_signed_result_without_the_key(tmp_path, monkeypatc
         {"output": {"task_id": "t1", "task_status": "PENDING"}}, {"output": {"task_status": "RUNNING"}},
         {"output": {"task_status": "SUCCEEDED", "results": [
             {"subtask_status": "SUCCEEDED", "transcription_url": "https://oss/r.json"}]}, "usage": {"input_tokens": 47}},
-        {"file_url": "https://s3/x", "transcripts": [{"sentences": [{"speaker_id": 0, "words": [word("hi ", 0, 400), word("there", 500, 900)]},
+        {"file_url": "https://s3/x", "transcripts": [{"sentences": [{"speaker_id": 0, "words": [word("We", 0, 200), word("'", 200, 220), word("re", 220, 400), word(" here", 500, 900)]},
                                         {"speaker_id": 1, "words": [word("hello", 1000, 1500)]}]}]}])
     qwen = cloud.QwenAudio("qwen_audio", {"max_calls": 1}, tmp_path)
     out = qwen.diarize(str(tmp_path / "a.wav"))
@@ -399,6 +399,8 @@ def test_qwen_audio_reads_the_signed_result_without_the_key(tmp_path, monkeypatc
     assert "input_tokens" in kept and "https://s3/x" not in kept
     assert sent[-1][0] == "https://oss/r.json"
     assert out.turns == [Turn("0", 0.0, 0.9), Turn("1", 1.0, 1.5)]
+    # a piece with no space before it belongs to the word before
+    assert out.words == [Turn("0", 0.0, 0.4, "We're"), Turn("0", 0.5, 0.9, "here"), Turn("1", 1.0, 1.5, "hello")]
 
 
 def test_google_chirp_uploads_runs_a_batch_job_and_deletes_the_audio(tmp_path, monkeypatch):
