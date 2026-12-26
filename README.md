@@ -56,8 +56,9 @@ reproducible from a single command.
   [AssemblyAI STT-3.7](https://www.assemblyai.com/),
   [Azure Speech](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/fast-transcription-create),
   [Amazon Transcribe](https://aws.amazon.com/transcribe/),
-  [Zoom Scribe Pro](https://www.zoom.com/en/products/ai-services/scribe-api/) and
-  [IBM Watson Speech to Text](https://www.ibm.com/products/speech-to-text)
+  [Zoom Scribe Pro](https://www.zoom.com/en/products/ai-services/scribe-api/),
+  [IBM Watson Speech to Text](https://www.ibm.com/products/speech-to-text) and
+  [Qwen-Audio-3.1-ASR-Flash](https://www.alibabacloud.com/help/en/model-studio/qwen-audio-3-1-asr-flash-filetrans)
   have run on AMI dev and test, each on the headset mix and on the distant
   microphone.
   [Google Chirp 3](https://cloud.google.com/speech-to-text/v2/docs/chirp_3-model),
