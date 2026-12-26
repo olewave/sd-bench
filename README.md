@@ -56,16 +56,16 @@ reproducible from a single command.
   [AssemblyAI STT-3.7](https://www.assemblyai.com/),
   [Azure Speech](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/fast-transcription-create),
   [Amazon Transcribe](https://aws.amazon.com/transcribe/),
-  [Zoom Scribe Pro](https://www.zoom.com/en/products/ai-services/scribe-api/) and
-  [IBM Watson Speech to Text](https://www.ibm.com/products/speech-to-text)
+  [Zoom Scribe Pro](https://www.zoom.com/en/products/ai-services/scribe-api/),
+  [IBM Watson Speech to Text](https://www.ibm.com/products/speech-to-text) and
+  [Qwen-Audio-3.1-ASR-Flash](https://www.alibabacloud.com/help/en/model-studio/qwen-audio-3-1-asr-flash-filetrans)
   have run on AMI dev and test, each on the headset mix and on the distant
   microphone.
   [Google Chirp 3](https://cloud.google.com/speech-to-text/v2/docs/chirp_3-model),
   [Voxtral Small Transcribe 3.1](https://docs.mistral.ai/models/voxtral-small-transcribe-3-1),
   [Grok Voice Transcribe 2.0](https://docs.x.ai/developers/model-capabilities/audio/speech-to-text),
-  [Soniox STT v6](https://soniox.com/docs/stt/concepts/speaker-diarization),
-  [Gladia Solaria-3](https://docs.gladia.io/chapters/audio-intelligence/speaker-diarization) and
-  [Qwen-Audio-3.1-ASR-Flash](https://www.alibabacloud.com/help/en/model-studio/recording-file-recognition) are wired and not run yet.
+  [Soniox STT v6](https://soniox.com/docs/stt/concepts/speaker-diarization) and
+  [Gladia Solaria-3](https://docs.gladia.io/chapters/audio-intelligence/speaker-diarization) are wired and not run yet.
 
 **Results** are on the
 [leaderboard](https://olewave.com/en/leaderboard/sd-bench), and the
@@ -320,7 +320,7 @@ of speakers.
 
 ## Status
 
-The roster is listed at the top. Every system on it but the 6 APIs marked "not run yet" has run on AMI dev
+The roster is listed at the top. Every system on it but the 5 APIs marked "not run yet" has run on AMI dev
 and test, each on the headset mix and on the distant microphone, and is scored
 against the reference that ships here. Their numbers are on the
 [leaderboard](https://olewave.com/en/leaderboard/sd-bench). The ten commercial APIs ran on 22 December 2026, and each

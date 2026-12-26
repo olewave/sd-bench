@@ -738,7 +738,7 @@ class QwenAudio(CloudDiarizer):
         base = os.environ.get("ALIBABA_STT_BASE_URL", "").rstrip("/")
         if not base:
             raise DiarizerError("no address. Set ALIBABA_STT_BASE_URL in .sdbench.env, "
-                                "https://<WorkspaceId>.ap-southeast-1.maas.aliyuncs.com")
+                                "https://dashscope-intl.aliyuncs.com for a Singapore key")
         auth, retries = {"Authorization": f"Bearer {self.key()}"}, self.params.get("retries", 5)
         timeout_s = self.params.get("timeout_s", 7200)
         with s3_link(self.params, self.name, audio, timeout_s) as link:
