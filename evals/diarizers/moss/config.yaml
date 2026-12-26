@@ -1,0 +1,40 @@
+# OpenMOSS MOSS-Transcribe-Diarize 0.9B. TRACK 1, OPEN WEIGHTS.
+#
+# One model that writes the words, the speakers and the times together. A
+# Whisper-Medium encoder feeds a Qwen3 0.6B decoder, and a whole meeting goes
+# through in one pass, up to 90 minutes. Released on 9 July 2026.
+#
+# Its own venv, with the maker's package from GitHub, and driven through
+# worker.py beside this file. The model code comes from the Hugging Face
+# repository at the revision below, so trust_remote_code runs a fixed commit.
+#
+# The settings are the maker's Transformers example. bfloat16, SDPA attention,
+# greedy decoding and the default prompt, which is in Chinese. The model gets no
+# hotwords and no speaker count.
+#
+# TOKEN LIMIT. The example stops at 2048 new tokens and the model's own default
+# is 5120, both too short for a meeting. The card says to raise the limit to
+# 65536 for longer audio with several speakers, so the recipe does.
+#
+# LONG MEETINGS. The model can end a long meeting early on its own, near 16384
+# new tokens and well below the limit, and it can fall into a loop. The maker has
+# said a later version will fix the early stop (issues 26 and 57 on GitHub). The
+# worker leaves the output as it came and says so when a meeting hits the limit.
+#
+# Run on all four AMI cells on 25 December 2026.
+#
+# WORD TIMES. The model gives a start and an end for each segment and none for a
+# word. The worker spreads the words of a segment evenly over it.
+#
+# Apache 2.0, not gated.
+name: moss
+adapter: subprocess
+access: open
+version: "0.9B"
+params:
+  venv: venv
+  model: OpenMOSS-Team/MOSS-Transcribe-Diarize
+  # The Hugging Face commit, read on 25 December 2026.
+  revision: 10304d926740cf5a5cee05a268086e3265197910
+  attn_implementation: sdpa
+  max_new_tokens: 65536

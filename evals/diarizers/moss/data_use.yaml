@@ -1,0 +1,36 @@
+system: "MOSS-Transcribe-Diarize"
+version: "OpenMOSS-Team/MOSS-Transcribe-Diarize at 10304d92, code 79c675f"
+maker: "OpenMOSS"
+filled_by: "Wei Chu (@weiwchu), Olewave, from OpenMOSS's model card and paper, until OpenMOSS files its own"
+date: "2026-12-26"
+
+# Neither the card nor the paper says whether AMI was used. The paper names
+# AISHELL-4 and no other public corpus.
+sources:
+  model_card: "https://huggingface.co/OpenMOSS-Team/MOSS-Transcribe-Diarize/blob/10304d926740cf5a5cee05a268086e3265197910/README.md"
+  paper: "https://arxiv.org/abs/2601.01554"
+
+datasets:
+  en/ami:
+    train:
+      answer: "not disclosed"
+      source: paper
+      note: "The paper doesn't list all of its training data."
+    dev:
+      answer: "not disclosed"
+      source: paper
+      note: "The paper doesn't list all of its training data."
+    test_training:
+      answer: "not disclosed"
+      source: paper
+      note: "The paper doesn't list all of its training data."
+    test_tuning:
+      answer: "not disclosed"
+      source: paper
+      note: "The paper doesn't list all of its training data."
+
+settings_chosen: []
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.
