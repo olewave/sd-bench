@@ -729,8 +729,10 @@ class QwenAudio(CloudDiarizer):
     key_envs = ("ALIBABA_STT_API_KEY", "DASHSCOPE_API_KEY")
 
     def options(self) -> dict:
+        # by default the service masks the words on its own list with asterisks
         return {"model": self.params.get("model", "qwen-audio-3.1-asr-flash-filetrans"),
-                "parameters": {"diarization_enabled": True}}
+                "parameters": {"diarization_enabled": True, "language_hints": [self.params.get("language", "en")],
+                               "special_word_filter": json.dumps({"system_reserved_filter": False})}}
 
     def request(self, audio: bytes, options: dict) -> dict:
         base = os.environ.get("ALIBABA_STT_BASE_URL", "").rstrip("/")
@@ -752,7 +754,9 @@ class QwenAudio(CloudDiarizer):
         if result.get("subtask_status") != "SUCCEEDED":
             raise DiarizerError(f"the file failed: {json.dumps(result)[:300]}")
         # the transcript waits behind a signed link, which takes no key
-        return post(result["transcription_url"], None, {}, timeout_s=300, retries=retries, method="GET")
+        out = post(result["transcription_url"], None, {}, timeout_s=300, retries=retries, method="GET")
+        out.pop("file_url", None)  # our own signed link
+        return {**out, "usage": done.get("usage")}  # the tokens it bills
 
     def words(self, response: dict) -> list[Turn]:
         return [Turn(str(s["speaker_id"]), w["begin_time"] / 1000, w["end_time"] / 1000, "".join(w["text"].split()))

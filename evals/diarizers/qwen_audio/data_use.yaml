@@ -10,8 +10,9 @@ date: "2026-12-25"
 # yet, so no setting has been chosen. max_gap_s is chosen on AMI dev when it
 # runs, and listed here then.
 sources:
-  docs: "https://www.alibabacloud.com/help/en/model-studio/recording-file-recognition"
-  product: "https://www.alibabacloud.com/help/en/model-studio/fun-asr-recorded-speech-recognition-restful-api"
+  docs: "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-asr-filetrans-http-api"
+  product: "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-3-1-asr-flash-filetrans"
+  training: "https://www.alibabacloud.com/help/en/model-studio/qwen-and-wan-training-data-disclosure"
 
 datasets:
   en/ami: {answer: "not disclosed"}
