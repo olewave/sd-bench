@@ -29,6 +29,8 @@ build/
 evals/**/repo/
 evals/**/venv/
 evals/**/log/
+evals/**/model/
+evals/**/nemo-speech/
 
 # Cached responses from the paid endpoints (evals/<kind>/<tool>/cache/). Keyed by
 # audio bytes + model + request options, so a rescore never re-bills. Local by

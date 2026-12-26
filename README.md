@@ -47,6 +47,8 @@ reproducible from a single command.
   [DiariZen](https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md-v2) of BUT Speech@FIT ·
   [NVIDIA Nemotron 3 Diarization](https://huggingface.co/nvidia/Nemotron-3-Diarization) ·
   [pyannote community-1](https://huggingface.co/pyannote/speaker-diarization-community-1)
+- **Open models run and not on the leaderboard yet.**
+  [NVIDIA Nemotron 3.5 Transcribe](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B)
 - **Commercial APIs** run over plain HTTPS with no vendor SDK.
   [Deepgram Nova-3](https://deepgram.com/),
   [Gemini Transcribe 1](https://ai.google.dev/gemini-api/docs/speech-to-text),

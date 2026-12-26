@@ -1,0 +1,38 @@
+system: "NVIDIA Nemotron 3.5 Transcribe"
+version: "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B at c889ab03"
+maker: "NVIDIA"
+filled_by: "Wei Chu (@weiwchu), Olewave, from NVIDIA's model cards, until NVIDIA files its own"
+date: "2026-12-26"
+
+# The card lists AMI among the source material of its multi-speaker training
+# data and names no split. Its frozen speaker encoder is Nemotron 3 Diarization,
+# whose own card lists AMI as "Train and development". The card reports AMI
+# scores as evaluation and says there is no separate held-out testing dataset.
+sources:
+  model_card: "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B/blob/c889ab03f31f12d73b74227bc56f3d3b22ac1fa6/README.md"
+  encoder_card: "https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/52a432672732425e4c19765b9fec9b5810e6f4ba/README.md"
+
+datasets:
+  en/ami:
+    train:
+      answer: "yes"
+      source: encoder_card
+      files: "the AMI train meetings, read as all of train.list, in the speaker encoder"
+    dev:
+      answer: "yes"
+      source: encoder_card
+      files: "the AMI development meetings, read as all of dev.list, in the speaker encoder"
+    test_training:
+      answer: "not disclosed"
+      source: model_card
+      note: "The card names AMI as training material and not which split."
+    test_tuning:
+      answer: "not disclosed"
+      source: model_card
+      note: "The card reports AMI scores and doesn't say how checkpoints or settings were chosen."
+
+settings_chosen: []
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.
