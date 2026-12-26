@@ -729,14 +729,16 @@ class QwenAudio(CloudDiarizer):
     key_envs = ("ALIBABA_STT_API_KEY", "DASHSCOPE_API_KEY")
 
     def options(self) -> dict:
+        # by default the service masks the words on its own list with asterisks
         return {"model": self.params.get("model", "qwen-audio-3.1-asr-flash-filetrans"),
-                "parameters": {"diarization_enabled": True}}
+                "parameters": {"diarization_enabled": True, "language_hints": [self.params.get("language", "en")],
+                               "special_word_filter": json.dumps({"system_reserved_filter": False})}}
 
     def request(self, audio: bytes, options: dict) -> dict:
         base = os.environ.get("ALIBABA_STT_BASE_URL", "").rstrip("/")
         if not base:
             raise DiarizerError("no address. Set ALIBABA_STT_BASE_URL in .sdbench.env, "
-                                "https://<WorkspaceId>.ap-southeast-1.maas.aliyuncs.com")
+                                "https://dashscope-intl.aliyuncs.com for a Singapore key")
         auth, retries = {"Authorization": f"Bearer {self.key()}"}, self.params.get("retries", 5)
         timeout_s = self.params.get("timeout_s", 7200)
         with s3_link(self.params, self.name, audio, timeout_s) as link:
@@ -752,12 +754,26 @@ class QwenAudio(CloudDiarizer):
         if result.get("subtask_status") != "SUCCEEDED":
             raise DiarizerError(f"the file failed: {json.dumps(result)[:300]}")
         # the transcript waits behind a signed link, which takes no key
-        return post(result["transcription_url"], None, {}, timeout_s=300, retries=retries, method="GET")
+        out = post(result["transcription_url"], None, {}, timeout_s=300, retries=retries, method="GET")
+        out.pop("file_url", None)  # our own signed link
+        return {**out, "usage": done.get("usage")}  # the tokens it bills
 
     def words(self, response: dict) -> list[Turn]:
-        return [Turn(str(s["speaker_id"]), w["begin_time"] / 1000, w["end_time"] / 1000, "".join(w["text"].split()))
-                for t in response.get("transcripts") or [] for s in t.get("sentences") or []
-                if s.get("speaker_id") is not None for w in s.get("words") or [] if w["text"].strip()]
+        """A piece with no space before it carries on the word before, so " We", "'" and "re" are one word."""
+        out = []
+        for t in response.get("transcripts") or []:
+            for s in t.get("sentences") or []:
+                if s.get("speaker_id") is None:
+                    continue
+                new = True
+                for w in s.get("words") or []:
+                    text = "".join(w["text"].split())
+                    if text and (new or w["text"][0].isspace()):
+                        out.append(Turn(str(s["speaker_id"]), w["begin_time"] / 1000, w["end_time"] / 1000, text))
+                    elif text:
+                        out[-1] = Turn(out[-1].speaker, out[-1].start, w["end_time"] / 1000, out[-1].word + text)
+                    new = (new and not text) or (w.get("punctuation") or "")[-1:].isspace()
+        return out
 
     def turns(self, response: dict) -> list[Turn]:
         return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],

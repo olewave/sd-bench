@@ -56,8 +56,9 @@ reproducible from a single command.
   [AssemblyAI STT-3.7](https://www.assemblyai.com/),
   [Azure Speech](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/fast-transcription-create),
   [Amazon Transcribe](https://aws.amazon.com/transcribe/),
-  [Zoom Scribe Pro](https://www.zoom.com/en/products/ai-services/scribe-api/) and
-  [IBM Watson Speech to Text](https://www.ibm.com/products/speech-to-text)
+  [Zoom Scribe Pro](https://www.zoom.com/en/products/ai-services/scribe-api/),
+  [IBM Watson Speech to Text](https://www.ibm.com/products/speech-to-text) and
+  [Qwen-Audio-3.1-ASR-Flash](https://www.alibabacloud.com/help/en/model-studio/qwen-audio-3-1-asr-flash-filetrans)
   have run on AMI dev and test, each on the headset mix and on the distant
   microphone.
   [Google Chirp 3](https://cloud.google.com/speech-to-text/v2/docs/chirp_3-model),
@@ -65,7 +66,6 @@ reproducible from a single command.
   [Grok Voice Transcribe 2.0](https://docs.x.ai/developers/model-capabilities/audio/speech-to-text),
   [Soniox STT v6](https://soniox.com/docs/stt/concepts/speaker-diarization),
   [Gladia Solaria-3](https://docs.gladia.io/chapters/audio-intelligence/speaker-diarization),
-  [Qwen-Audio-3.1-ASR-Flash](https://www.alibabacloud.com/help/en/model-studio/recording-file-recognition),
   [pyannoteAI Precision-3](https://docs.pyannote.ai/api-reference/diarize) and
   [Rev AI](https://docs.rev.ai/api/asynchronous/get-started/) are wired and not run yet.
 
@@ -260,6 +260,21 @@ Rich Transcription evaluations, where DER began.
   little there. Here every turn edge counts the same. The 0.25 s is NIST's
   collar width, and on AMI it covers 93 to 95% of the disagreement between
   two independent forced aligners.
+- **Speaker count error**, in three numbers. A meeting's error is the number of
+  speakers the system reports minus the number in the reference, and every
+  meeting weighs the same.
+  - **Mean absolute error**, `spk_mae`, is how many speakers the count is off
+    by, whichever way.
+  - **Bias**, `spk_bias`, keeps the sign. Above zero the system reports too
+    many people, and below zero too few. Errors in both directions cancel
+    here, so read it beside the mean absolute error.
+  - **Exact count**, `spk_exact_pct`, is the share of meetings with the right
+    number.
+
+  A system speaker counts however little it says, so one stray label costs a
+  full speaker. A meeting the system returned nothing for counts as zero
+  speakers. Nearly every AMI meeting has four people, so on AMI these numbers
+  say little about how a system copes with other group sizes.
 - **Word diarization error rate**, in two versions. WDER asks who said each
   word of the reference, so a system's turn edges matter only where they leave
   a word with no speaker at all. Each scored word goes to the system speaker
@@ -322,7 +337,7 @@ of speakers.
 
 ## Status
 
-The roster is listed at the top. Every system on it but the 8 APIs marked "not run yet" has run on AMI dev
+The roster is listed at the top. Every system on it but the 7 APIs marked "not run yet" has run on AMI dev
 and test, each on the headset mix and on the distant microphone, and is scored
 against the reference that ships here. Their numbers are on the
 [leaderboard](https://olewave.com/en/leaderboard/sd-bench). The ten commercial APIs ran on 22 December 2026, and each
