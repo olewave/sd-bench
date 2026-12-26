@@ -87,6 +87,8 @@ def describe(row: dict) -> str:
     return (f"DER {row['der_pct']:.2f}%  (missed {row['miss_pct']:.2f}, false alarm "
             f"{row['fa_pct']:.2f}, confusion {row['conf_pct']:.2f})   JER {row['jer_pct']:.2f}%   "
             f"boundary F1 {row['bf1_pct']:.2f}%   "
+            f"speaker count error {row['spk_mae']:.2f}, bias {row['spk_bias']:+.2f}, "
+            f"exact {row['spk_exact_pct']:.1f}%   "
             f"WDER (AA) {pct(row['wder_aa_pct'])}, WDER {pct(row['wder_google_pct'])}   {cp}"
             f"{row['n_recordings']} recordings, {row['n_absent']} absent, "
             f"{row['ref_speech_s'] / 3600:.2f} h of reference speech")
