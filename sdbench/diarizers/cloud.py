@@ -123,6 +123,13 @@ def aws(params: dict, *args: str) -> dict:
     return {} if not out else json.loads(out) if out[0] in "{[" else {"text": out}
 
 
+def spread(speaker, start: float, end: float, text: str) -> list[Turn]:
+    """The words of a segment that has no word times, spaced evenly over it, so tcpWER can place them."""
+    words = text.split()
+    step = (end - start) / max(1, len(words))
+    return [Turn(str(speaker), start + i * step, start + (i + 1) * step, w) for i, w in enumerate(words)]
+
+
 def flac(audio: bytes) -> bytes:
     """WAV to FLAC, lossless and about half the size, for endpoints with a size cap."""
     return subprocess.run(["ffmpeg", "-v", "error", "-i", "pipe:0", "-f", "flac", "pipe:1"],
@@ -580,6 +587,32 @@ class ZoomScribe(CloudDiarizer):
     def turns(self, response: dict) -> list[Turn]:
         return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
                                 self.params.get("max_gap_s", 0.2))
+
+
+class Voxtral(CloudDiarizer):
+    """Mistral's transcription endpoint with ``diarize`` on. Speakers and times come on segments."""
+
+    key_envs = ("MISTRAL_STT_API_KEY", "MISTRAL_API_KEY")
+
+    def options(self) -> dict:
+        p = self.params
+        return {"model": p.get("model", "voxtral-small-transcribe-3-1"), "language": p.get("language", "en"),
+                "diarize": "true", "timestamp_granularities": "segment"}
+
+    def request(self, audio: bytes, options: dict) -> dict:
+        body, ctype = multipart(options, "file", audio)
+        return post("https://api.mistral.ai/v1/audio/transcriptions", body,
+                    {"Authorization": f"Bearer {self.key()}", "Content-Type": ctype},
+                    timeout_s=self.params.get("timeout_s", 1800), retries=self.params.get("retries", 5))
+
+    def segments(self, response: dict) -> list[dict]:
+        return [s for s in response.get("segments") or [] if s.get("speaker_id") is not None]
+
+    def words(self, response: dict) -> list[Turn]:
+        return [w for s in self.segments(response) for w in spread(s["speaker_id"], s["start"], s["end"], s["text"])]
+
+    def turns(self, response: dict) -> list[Turn]:
+        return [Turn(str(s["speaker_id"]), s["start"], s["end"]) for s in self.segments(response)]
 
 
 class GoogleChirp(CloudDiarizer):

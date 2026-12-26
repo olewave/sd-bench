@@ -1,0 +1,27 @@
+# Voxtral Small Transcribe 3.1, by Mistral AI. TRACK 1, COMMERCIAL. NOT RUN YET.
+#
+# The transcription endpoint with diarize on. Speakers and times come back on
+# segments. A segment's words have no times of their own here, so they are spaced
+# evenly over it. Track 1 uses the segments as they come.
+#
+# CREDENTIAL: MISTRAL_STT_API_KEY (or MISTRAL_API_KEY),
+# from the environment or .sdbench.env (gitignored). Never put a key in this
+# file. It is tracked and public.
+# https://docs.mistral.ai/models/voxtral-small-transcribe-3-1
+#
+# NOT REPRODUCIBLE THE WAY AN OPEN CHECKPOINT IS. See the Deepgram recipe for why
+# `access: commercial` is declared here.
+#
+# NO SPEAKER COUNT IS SENT, so the service decides.
+name: voxtral
+adapter: voxtral
+access: commercial
+version: "voxtral-small-transcribe-3-1"
+params:
+  model: voxtral-small-transcribe-3-1
+  language: en
+  timeout_s: 1800
+  retries: 5
+  cache: true
+  # Uncomment to cap spend while testing a new key.
+  # max_calls: 2

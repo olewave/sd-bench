@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Voxtral Small Transcribe 3.1 is wired and not run yet.** A new adapter, `voxtral`, calls
+  Mistral AI's API with speaker labels on.
 - **Speaker count error joins the row.** `spk_mae` is the mean absolute error of
   the number of speakers, `spk_bias` the mean signed error and `spk_exact_pct`
   the share of meetings with the right number. No other score changes.
