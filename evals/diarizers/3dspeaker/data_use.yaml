@@ -1,0 +1,39 @@
+system: "3D-Speaker"
+version: "code 065629c, CAM++ v1.0.0, FSMN VAD v2.0.4, pyannote segmentation-3.0"
+maker: "Alibaba, Tongyi Lab"
+filled_by: "Wei Chu (@weiwchu), Olewave, from the project's README and the cards of the models it loads, until Alibaba files its own"
+date: "2026-12-26"
+
+# The pipeline finds overlap with pyannote's segmentation-3.0, whose card lists
+# the training sets of nine corpora, AMI among them. CAM++ was trained on "large
+# Chinese and English speaker datasets" and FSMN VAD on "big data", with no list.
+# The README reports a score on AMI_SDM and doesn't say how settings were chosen.
+sources:
+  readme: "https://github.com/modelscope/3D-Speaker/blob/065629c313eaf1a01c65c640c46d77e61e9607b4/egs/3dspeaker/speaker-diarization/README.md"
+  segmentation_card: "https://huggingface.co/pyannote/segmentation-3.0"
+  speaker_card: "https://www.modelscope.cn/models/iic/speech_campplus_sv_zh_en_16k-common_advanced"
+
+datasets:
+  en/ami:
+    train:
+      answer: "yes"
+      source: segmentation_card
+      files: "the AMI training set, read as all of train.list, in the overlap model"
+    dev:
+      answer: "not disclosed"
+      source: speaker_card
+      note: "The overlap model used training sets only. The speaker model's data isn't listed."
+    test_training:
+      answer: "not disclosed"
+      source: speaker_card
+      note: "The overlap model used training sets only. The speaker model's data isn't listed."
+    test_tuning:
+      answer: "not disclosed"
+      source: readme
+      note: "The README reports AMI_SDM and doesn't say how the settings were chosen."
+
+settings_chosen: []
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.
