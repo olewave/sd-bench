@@ -103,7 +103,8 @@ args = ap.parse_args()
 rec, audio = pathlib.Path(args.manifest).read_text().splitlines()[0].split("\\t")
 speaker = json.loads(args.params)["speaker"]
 (pathlib.Path(args.out) / f"{rec}.rttm").write_text(
-    f"SPEAKER {rec} 1 0.000 2.500 <NA> <NA> {speaker} <NA> <NA>\\n")
+    f"SPEAKER {rec} 1 0.000 2.500 <NA> <NA> {speaker} <NA> <NA>\\n"
+    f"LEXEME {rec} 1 0.500 0.250 hi lex {speaker} <NA> <NA>\\n")
 sys.exit(3)  # dies before the second recording
 """
 
@@ -119,6 +120,7 @@ def test_an_open_model_runs_through_its_worker(tmp_path):
         {"m1": "/audio/m1.wav", "m2": "/audio/m2.wav"})
     assert list(out) == ["m1"]                   # m1 survives the crash, and m2 is absent
     assert out["m1"].turns == [Turn("s1", 0.0, 2.5)]
+    assert out["m1"].words == [Turn("s1", 0.5, 0.75, "hi")]  # a model that transcribes writes its words too
     with pytest.raises(DiarizerError, match="download_and_install.sh"):  # no environment, no run
         SubprocessDiarizer("stub", {"venv": "nowhere"}, tmp_path).diarize_corpus({"m1": "/audio/m1.wav"})
 

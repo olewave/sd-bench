@@ -15,7 +15,8 @@ process per recording would pay the model load every time.
     <venv>/bin/python worker.py --manifest FILE --out DIR --params JSON
 
 Each manifest line is ``<recording>\\t<audio path>``. The worker writes
-``DIR/<recording>.rttm``. A recording it writes no file for is absent.
+``DIR/<recording>.rttm``, its turns as SPEAKER lines and, for a model that also
+transcribes, its words as LEXEME lines. A recording it writes no file for is absent.
 ``--params`` is the recipe's ``params`` block as JSON.
 """
 
@@ -55,5 +56,6 @@ class SubprocessDiarizer(DiarizerAdapter):
                 print(f"[{self.name}] the worker exited {done.returncode}. Recordings it "
                       "had already written are kept", file=sys.stderr)
             # Keyed by file name. The recording column inside the file is the worker's own.
-            return {rec: DiarizerOutput([t for ts in load_rttm(f).values() for t in ts])
+            read = lambda f, kind: [t for ts in load_rttm(f, kind).values() for t in ts]
+            return {rec: DiarizerOutput(read(f, "SPEAKER"), {}, read(f, "LEXEME"))
                     for rec in items if (f := out_dir / f"{rec}.rttm").exists()}
