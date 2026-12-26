@@ -1,0 +1,20 @@
+# Alibaba 3D-Speaker. TRACK 1, OPEN WEIGHTS.
+#
+# A clustering pipeline from Alibaba's Tongyi lab (ModelScope). FSMN voice
+# activity detection, CAM++ speaker embeddings of 1.5 s windows and spectral
+# clustering. With include_overlap it adds pyannote's segmentation-3.0 to find
+# overlapped speech, the setting its README reports on AMI.
+#
+# Its own venv, driven through worker.py beside this file. The code is the
+# repository commit in download_and_install.sh, and the ModelScope models are
+# pinned by revision inside it (CAM++ v1.0.0, FSMN VAD v2.0.4).
+#
+# Apache 2.0. segmentation-3.0 is gated, so HF_TOKEN must have accepted it.
+name: 3dspeaker
+adapter: subprocess
+access: open
+version: "065629c"
+params:
+  venv: venv
+  device: cuda
+  include_overlap: true

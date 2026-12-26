@@ -51,7 +51,8 @@ reproducible from a single command.
   [NVIDIA Nemotron 3.5 Transcribe](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B) ·
   [MOSS-Transcribe-Diarize](https://huggingface.co/OpenMOSS-Team/MOSS-Transcribe-Diarize) ·
   [Fun-ASR-Nano](https://huggingface.co/FunAudioLLM/Fun-ASR-Nano-2512) with CAM++ ·
-  [WeSpeaker](https://github.com/wenet-e2e/wespeaker)
+  [WeSpeaker](https://github.com/wenet-e2e/wespeaker) ·
+  [3D-Speaker](https://github.com/modelscope/3D-Speaker)
 - **Commercial APIs** run over plain HTTPS with no vendor SDK.
   [Deepgram Nova-3](https://deepgram.com/),
   [Gemini Transcribe 1](https://ai.google.dev/gemini-api/docs/speech-to-text),

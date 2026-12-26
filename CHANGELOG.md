@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **3D-Speaker has run on all four AMI cells.** It clusters speaker embeddings,
+  adds overlap from pyannote's segmentation model and returns turns with no words.
 - **WeSpeaker has run on all four AMI cells.** It clusters speaker embeddings
   and returns turns with no words.
 - **Fun-ASR-Nano has run on all four AMI cells.** FunASR's own pipeline cuts
