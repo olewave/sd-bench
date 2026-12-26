@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Seed ASR 2.5 is wired and not run yet.** A new adapter, `seed_asr`, calls
+  ByteDance's Seed ASR on BytePlus with speaker labels on. It sends a whole
+  meeting as one job, through the same short S3 link as `zoom_scribe`.
 - **Speaker count error joins the row.** `spk_mae` is the mean absolute error of
   the number of speakers, `spk_bias` the mean signed error and `spk_exact_pct`
   the share of meetings with the right number. No other score changes.

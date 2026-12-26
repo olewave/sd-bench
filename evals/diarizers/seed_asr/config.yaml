@@ -1,0 +1,38 @@
+# ByteDance Seed ASR 2.5 on BytePlus. TRACK 1, COMMERCIAL. NOT RUN YET.
+#
+# A standard-mode job with enable_speaker_info on. It takes up to 5 hours and
+# 512 MB, so a whole meeting goes in one job. The job reads the audio from a URL,
+# so the WAV goes to an S3 bucket behind a link that lasts as long as the job may,
+# and is deleted after the answer. Speakers come back on utterances, so each word
+# takes its utterance's speaker, and Track 1 joins the words into turns.
+#
+# CREDENTIAL: BYTEPLUS_STT_API_KEY (or BYTEPLUS_API_KEY), plus AWS_ACCESS_KEY_ID,
+# AWS_SECRET_ACCESS_KEY, AWS_REGION and AWS_S3_BUCKET for the link, from the
+# environment or .sdbench.env (gitignored). Never put a key in this file. It is
+# tracked and public.
+# https://docs.byteplus.com/en/docs/byteplusvoice/asraudiofilesubmittask
+#
+# THE RESOURCE ID DOESN'T NAME THE VERSION. BytePlus moved volc.seedasr.auc to
+# Seed ASR 2.5 in December 2026 and kept the ID. Check its page on the day of a run.
+#
+# NOT REPRODUCIBLE THE WAY AN OPEN CHECKPOINT IS. See the Deepgram recipe for why
+# `access: commercial` is declared here.
+#
+# NO SPEAKER COUNT IS SENT. BytePlus documents none, and says labels work best
+# with 10 speakers or fewer.
+name: seed_asr
+adapter: seed_asr
+access: commercial
+version: "Seed ASR 2.5, standard mode"
+params:
+  resource_id: volc.seedasr.auc
+  language: en
+  # BytePlus promises an answer within 3 hours.
+  timeout_s: 10800
+  # THE ROW'S ONE SETTING, as in the Deepgram recipe. To be chosen by a sweep on
+  # AMI dev from 0 to 2 s.
+  max_gap_s: 0.2
+  retries: 5
+  cache: true
+  # Uncomment to cap spend while testing a new key.
+  # max_calls: 2

@@ -333,6 +333,49 @@ def test_zoom_sends_a_presigned_link_and_gives_words_their_segment_speaker(tmp_p
     assert out.turns == [Turn("Speaker 1", 0.0, 0.9), Turn("Speaker 2", 1.0, 1.5)]
 
 
+def test_seed_asr_polls_the_header_status_and_gives_words_their_utterance_speaker(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_aws(params, *args):
+        calls.append(args[:2])
+        return {"text": "https://bucket.s3/x.wav?sig"} if args[1] == "presign" else {}
+
+    monkeypatch.setattr(cloud, "aws", fake_aws)
+    monkeypatch.setenv("AWS_S3_BUCKET", "bucket")
+    word = lambda t, s, e: {"text": t, "start_time": s, "end_time": e, "confidence": 0}
+    result = {"utterances": [
+        {"additions": {"speaker": "1"}, "words": [word("hi", 0, 400), word(" ", -1, -1), word("there", 500, 900)]},
+        {"additions": {}, "words": [word("uh", 900, 1000)]},
+        {"additions": {"speaker": "2"}, "words": [word("hello", 1000, 1500)]}]}
+    sent = _stub(monkeypatch, tmp_path, "BYTEPLUS_API_KEY", [
+        {"status": "20000000"}, {"status": "20000002"}, {"status": "20000001"},
+        {"status": "20000000", "result": result}])
+    out = cloud.SeedASR("seed_asr", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    body = json.loads(sent[0][1])
+    assert body["audio"]["url"] == "https://bucket.s3/x.wav?sig" and body["request"]["enable_speaker_info"] is True
+    assert [u.rsplit("/", 1)[1] for u, _, _ in sent] == ["submit", "query", "query", "query"]
+    assert calls == [("s3", "cp"), ("s3", "presign"), ("s3", "rm")]
+    assert out.turns == [Turn("1", 0.0, 0.9), Turn("2", 1.0, 1.5)]
+    assert [w.word for w in out.words] == ["hi", "there", "hello"]
+    assert json.loads(next((tmp_path / "cache").glob("*.json")).read_text()) == {"result": result}
+
+
+def test_seed_asr_raises_on_a_failed_job_and_caches_nothing(tmp_path, monkeypatch):
+    monkeypatch.setattr(cloud, "aws", lambda params, *args: {"text": "https://x"})
+    monkeypatch.setenv("AWS_S3_BUCKET", "bucket")
+    _stub(monkeypatch, tmp_path, "BYTEPLUS_API_KEY", [{"status": "20000000"}, {"status": "45000001"}])
+    with pytest.raises(cloud.DiarizerError, match="45000001"):
+        cloud.SeedASR("seed_asr", {}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    assert not list(tmp_path.glob("cache/*.json"))
+
+
+def test_post_returns_a_status_header_even_with_an_empty_body(monkeypatch):
+    reply = io.BytesIO(b"")
+    reply.headers = {"X-Api-Status-Code": "20000000"}
+    monkeypatch.setattr(cloud.urllib.request, "urlopen", lambda req, timeout: reply)
+    assert cloud.post("https://x", b"{}", {}, 1, 0, status_header="X-Api-Status-Code") == {"status": "20000000"}
+
+
 def test_google_chirp_uploads_runs_a_batch_job_and_deletes_the_audio(tmp_path, monkeypatch):
     monkeypatch.setenv("GOOGLE_STT_PROJECT_ID", "proj")
     monkeypatch.setenv("GOOGLE_STT_BUCKET", "bkt")

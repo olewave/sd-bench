@@ -60,7 +60,8 @@ reproducible from a single command.
   [IBM Watson Speech to Text](https://www.ibm.com/products/speech-to-text)
   have run on AMI dev and test, each on the headset mix and on the distant
   microphone.
-  [Google Chirp 3](https://cloud.google.com/speech-to-text/v2/docs/chirp_3-model) is wired and not run yet.
+  [Google Chirp 3](https://cloud.google.com/speech-to-text/v2/docs/chirp_3-model) and
+  [Seed ASR 2.5](https://docs.byteplus.com/en/docs/byteplusvoice/asraudiofile) are wired and not run yet.
 
 **Results** are on the
 [leaderboard](https://olewave.com/en/leaderboard/sd-bench), and the
@@ -330,7 +331,7 @@ of speakers.
 
 ## Status
 
-The roster is listed at the top. Every system on it but Google Chirp 3 has run on AMI dev
+The roster is listed at the top. Every system on it but Google Chirp 3 and Seed ASR 2.5 has run on AMI dev
 and test, each on the headset mix and on the distant microphone, and is scored
 against the reference that ships here. Their numbers are on the
 [leaderboard](https://olewave.com/en/leaderboard/sd-bench). The ten commercial APIs ran on 22 December 2026, and each

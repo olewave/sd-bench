@@ -85,7 +85,7 @@ refuses to run without it.
 |---|---|
 | pyannote, nemotron | `<tool>/venv` |
 | diarizen | `<tool>/venv`, with its code checked out in `<tool>/repo` |
-| deepgram, gemini, mai_transcribe, elevenlabs, speechmatics, assemblyai, azure_speech, aws_transcribe, zoom_scribe, google_chirp, ibm | none, HTTPS from the shared venv. gemini and ibm also need ffmpeg. aws_transcribe and zoom_scribe also need the aws CLI |
+| deepgram, gemini, mai_transcribe, elevenlabs, speechmatics, assemblyai, azure_speech, aws_transcribe, zoom_scribe, seed_asr, google_chirp, ibm | none, HTTPS from the shared venv. gemini and ibm also need ffmpeg. aws_transcribe, zoom_scribe and seed_asr also need the aws CLI |
 
 ## Commercial endpoints
 
@@ -176,6 +176,7 @@ Read the upstream terms before you run a row commercially.
 | `azure_speech` | a web API, called over HTTPS | the vendor's service | Microsoft's terms for Azure apply to every call, the same as for `mai_transcribe` |
 | `aws_transcribe` | a web API, called over HTTPS | the vendor's service | the AWS Service Terms apply to every call. Section 1.8 allows benchmarks, and a published one must include what is needed to replicate it |
 | `zoom_scribe` | a web API, called over HTTPS | the vendor's service | Zoom's Terms of Service apply to every call. Section 8(vi) bars using the service to build or benchmark a competitive product or service |
+| `seed_asr` | a web API, called over HTTPS | the vendor's service | BytePlus's terms apply to every call. Section 3.5 of its Customer Agreement bars using the service for competitive purposes, and names no ban on benchmarking, read on 25 December 2026 |
 | `google_chirp` | a web API, called over HTTPS | the vendor's service | Google Cloud's terms apply to every call |
 | `ibm` | a web API, called over HTTPS | the vendor's service | IBM's terms apply to every call. Its general Cloud Services Agreement could not be read on 22 December 2026, and its federal versions name no ban on benchmarking |
 
