@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Rev AI is wired and not run yet.** A new adapter, `rev_ai`, calls
+  Rev's API with speaker labels on.
 - **pyannoteAI Precision-3 is wired and not run yet.** A new adapter, `precision`, calls
   pyannoteAI's API with speaker labels on.
 - **Qwen-Audio-3.1-ASR-Flash has run on all four AMI cells.** A new adapter, `qwen_audio`, calls
