@@ -33,6 +33,7 @@ _REGISTRY = {
     "soniox": "sdbench.diarizers.cloud:Soniox",
     "gladia": "sdbench.diarizers.cloud:Gladia",
     "qwen_audio": "sdbench.diarizers.cloud:QwenAudio",
+    "precision": "sdbench.diarizers.cloud:Precision",
     "google_chirp": "sdbench.diarizers.cloud:GoogleChirp",
     "ibm": "sdbench.diarizers.cloud:IBMWatson",
 }
