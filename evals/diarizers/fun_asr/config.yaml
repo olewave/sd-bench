@@ -1,0 +1,40 @@
+# Alibaba Fun-ASR-Nano with FSMN VAD and CAM++. TRACK 1, OPEN WEIGHTS.
+#
+# The pipeline FunASR documents for speaker labels, three models run by its
+# AutoModel. FSMN VAD cuts the meeting at its silences, into pieces of at most
+# 30 s. Fun-ASR-Nano, an 800M parameter recognizer from Alibaba's Tongyi lab,
+# transcribes each piece. CAM++ embeds windows of 1.5 s, and FunASR clusters them
+# into speakers. The recognizer alone gives no speaker labels.
+#
+# Its own venv, driven through worker.py beside this file. The recipe follows the
+# Speaker Diarization section of github.com/QwenAudio/Fun-ASR. That example also
+# loads CT-Punc, which FunASR never calls when the recognizer punctuates its own
+# text, as this one does, so the recipe leaves it out.
+#
+# ONE SPEAKER PER PIECE. FunASR gives each piece of the VAD one speaker, so a
+# piece in which two people talk goes to one of them, and overlap is never marked.
+# The turns are those pieces.
+#
+# WORDS. The recognizer times its tokens by CTC alignment, and the recipe joins
+# the tokens into words. A piece whose alignment fails has its words spread
+# evenly over it.
+#
+# All three models are Apache 2.0 on their cards, and FunASR is MIT. None is gated.
+name: fun_asr
+adapter: subprocess
+access: open
+version: "Fun-ASR-Nano-2512 + FSMN-VAD + CAM++"
+params:
+  venv: venv
+  device: cuda:0
+  # The Hugging Face commits, read on 25 December 2026.
+  model: FunAudioLLM/Fun-ASR-Nano-2512
+  revision: c22c3c3c0963baacf8f0a90f3fffe132313dd0d5
+  vad_model: funasr/fsmn-vad
+  vad_revision: 2c4818994a011a6b339a00d246b2c40ca5fcb84c
+  spk_model: funasr/campplus
+  spk_revision: 4fabf087b172c8d3c2e461a824025321bfab0240
+  # The piece length of the example, in milliseconds.
+  max_single_segment_time: 30000
+  # The card's prompt word for English.
+  language: 英文
