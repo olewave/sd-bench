@@ -387,14 +387,20 @@ def test_qwen_audio_reads_the_signed_result_without_the_key(tmp_path, monkeypatc
     sent = _stub(monkeypatch, tmp_path, "DASHSCOPE_API_KEY", [
         {"output": {"task_id": "t1", "task_status": "PENDING"}}, {"output": {"task_status": "RUNNING"}},
         {"output": {"task_status": "SUCCEEDED", "results": [
-            {"subtask_status": "SUCCEEDED", "transcription_url": "https://oss/r.json"}]}},
-        {"transcripts": [{"sentences": [{"speaker_id": 0, "words": [word("hi ", 0, 400), word("there", 500, 900)]},
+            {"subtask_status": "SUCCEEDED", "transcription_url": "https://oss/r.json"}]}, "usage": {"input_tokens": 47}},
+        {"file_url": "https://s3/x", "transcripts": [{"sentences": [{"speaker_id": 0, "words": [word("We", 0, 200), word("'", 200, 220), word("re", 220, 400), word(" here", 500, 900)]},
                                         {"speaker_id": 1, "words": [word("hello", 1000, 1500)]}]}]}])
-    out = cloud.QwenAudio("qwen_audio", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    qwen = cloud.QwenAudio("qwen_audio", {"max_calls": 1}, tmp_path)
+    out = qwen.diarize(str(tmp_path / "a.wav"))
     body = json.loads(sent[0][1])
-    assert body["input"]["file_urls"] == ["https://s3/x"] and body["parameters"] == {"diarization_enabled": True}
+    assert body["input"]["file_urls"] == ["https://s3/x"] and body["parameters"]["diarization_enabled"] is True
+    assert json.loads(body["parameters"]["special_word_filter"]) == {"system_reserved_filter": False}
+    kept = "".join(p.read_text() for p in tmp_path.rglob("*.json"))
+    assert "input_tokens" in kept and "https://s3/x" not in kept
     assert sent[-1][0] == "https://oss/r.json"
     assert out.turns == [Turn("0", 0.0, 0.9), Turn("1", 1.0, 1.5)]
+    # a piece with no space before it belongs to the word before
+    assert out.words == [Turn("0", 0.0, 0.4, "We're"), Turn("0", 0.5, 0.9, "here"), Turn("1", 1.0, 1.5, "hello")]
 
 
 def test_precision_returns_overlapping_turns_as_they_come(tmp_path, monkeypatch):
