@@ -639,6 +639,54 @@ class Grok(CloudDiarizer):
                                 self.params.get("max_gap_s", 0.2))
 
 
+class Soniox(CloudDiarizer):
+    """Soniox's async transcription with speaker diarization on. Tokens are pieces of words, each with a speaker."""
+
+    key_envs = ("SONIOX_STT_API_KEY", "SONIOX_API_KEY")
+    base = "https://api.soniox.com/v1"
+
+    def options(self) -> dict:
+        p = self.params
+        return {"model": p.get("model", "stt-async-v6"), "language_hints": [p.get("language", "en")],
+                "enable_speaker_diarization": True}
+
+    def request(self, audio: bytes, options: dict) -> dict:
+        auth, retries = {"Authorization": f"Bearer {self.key()}"}, self.params.get("retries", 5)
+        call = lambda path, data=None, ctype=None, method="GET": post(
+            f"{self.base}/{path}", data, {**auth, **({"Content-Type": ctype} if ctype else {})},
+            timeout_s=900, retries=retries, method=method)
+        made = []
+        try:
+            made.append("files/" + call("files", *multipart({}, "file", audio), "POST")["id"])
+            body = json.dumps({**options, "file_id": made[0].split("/")[1]}).encode()
+            made.append("transcriptions/" + call("transcriptions", body, "application/json", "POST")["id"])
+            wait(lambda: call(made[1]), lambda r: r.get("status"), "completed", ("error",),
+                 self.params.get("timeout_s", 7200))
+            return call(made[1] + "/transcript")
+        finally:  # the audio is not left with the vendor
+            for path in reversed(made):
+                try:
+                    call(path, method="DELETE")
+                except (DiarizerError, ValueError):  # a delete answers with an empty body
+                    pass
+
+    def words(self, response: dict) -> list[Turn]:
+        out: list[Turn] = []
+        for t in response.get("tokens") or []:
+            if t.get("speaker") is None or not t["text"].strip():
+                continue
+            spk, start, end, text = str(t["speaker"]), t["start_ms"] / 1000, t["end_ms"] / 1000, t["text"]
+            if out and not text[0].isspace() and out[-1].speaker == spk:
+                out[-1] = Turn(spk, out[-1].start, end, out[-1].word + text.strip())
+            else:
+                out.append(Turn(spk, start, end, text.strip()))
+        return out
+
+    def turns(self, response: dict) -> list[Turn]:
+        return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
+                                self.params.get("max_gap_s", 0.2))
+
+
 class GoogleChirp(CloudDiarizer):
     """Google Cloud Speech-to-Text v2, Chirp 3 in a batch job with ``diarizationConfig``. Each word carries a speaker label.
 

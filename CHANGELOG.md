@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Soniox STT v6 is wired and not run yet.** A new adapter, `soniox`, calls
+  Soniox's API with speaker labels on.
 - **Grok Voice Transcribe 2.0 is wired and not run yet.** A new adapter, `grok`, calls
   xAI's API with speaker labels on.
 - **Voxtral Small Transcribe 3.1 is wired and not run yet.** A new adapter, `voxtral`, calls
