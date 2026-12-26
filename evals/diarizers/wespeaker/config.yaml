@@ -1,0 +1,30 @@
+# WeNet WeSpeaker. TRACK 1, OPEN WEIGHTS.
+#
+# The diarization of the WeSpeaker toolkit. Silero voice activity detection,
+# ResNet-221 speaker embeddings trained on VoxCeleb, 1.5 s windows every
+# 0.75 s, then UMAP and HDBSCAN clustering. It gives one speaker at a time, so
+# it never outputs overlap.
+#
+# Its own venv, driven through worker.py beside this file. The code is the
+# repository commit in download_and_install.sh. The model is its default
+# English one, voxceleb_resnet221_LM, from WeSpeaker's Hugging Face page.
+#
+# REPEATABLE. The worker turns off cudnn.benchmark, as WeSpeaker's own
+# wespeaker/bin/extract.py does, so a rerun gives the same RTTM byte for byte.
+# WeSpeaker's CLI turns it on through set_seed(), which PR #270 added to stop
+# results from varying (issue #267). Two full AMI runs on an RTX 4090 matched
+# on all four cells, 16 December 2026. Another GPU model may pick another cuDNN
+# algorithm and round differently.
+#
+# Apache 2.0, not gated.
+name: wespeaker
+adapter: subprocess
+access: open
+version: "9fecd6c"
+params:
+  venv: venv
+  model: Wespeaker/wespeaker-voxceleb-resnet221-LM
+  # The Hugging Face commit, read on 16 December 2026.
+  revision: 26732f43821f238bfb258c5ef54924a798e62118
+  file: voxceleb_resnet221_LM
+  device: cuda

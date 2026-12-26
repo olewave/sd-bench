@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **WeSpeaker has run on all four AMI cells.** It clusters speaker embeddings
+  and returns turns with no words.
 - **Fun-ASR-Nano has run on all four AMI cells.** FunASR's own pipeline cuts
   the meeting at its silences, transcribes each piece and clusters the speakers.
 - **MOSS-Transcribe-Diarize 0.9B has run on all four AMI cells.** One model writes the words,
