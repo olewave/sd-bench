@@ -1,0 +1,62 @@
+# NVIDIA Nemotron 3.5 Transcribe 30B-A4B. TRACK 1, OPEN WEIGHTS.
+#
+# A speech language model, 34B parameters with 4.3B active, released in October
+# 2026. It writes a transcript with speaker tags for a recording of up to one hour
+# in one pass, so each meeting goes in whole. Its frozen speaker encoder is
+# Nemotron 3 Diarization, which is also a system of its own on this board.
+#
+# WORDS come from the transcript, with the speaker tags the language model wrote.
+# Their times are the model's own, from the CTC heads in the checkpoint.
+# TURNS are the diarization segments of the same response, because the card says to
+# use those and not the word times when evaluating diarization.
+#
+# The worker starts the vLLM server of the model card on 127.0.0.1, sends one
+# meeting at a time and stops the server at the end. Set SDBENCH_RAW_DIR to keep
+# the raw responses and the server log.
+#
+# PROMPT. The card's own prompt for full multi-speaker recordings, the one behind
+# its AMI numbers. The card's timestamp example lists four tags, <spk:0> to
+# <spk:3>, and AMI meetings have four people, so that prompt is not used here.
+#
+# The card recommends a clean-up for generation loops. The recipe does not apply
+# it, and the worker prints a warning when it would have changed a transcript.
+#
+# Needs one GPU with 80 GB or more. OpenMDW 1.1, not gated.
+#
+# TRAINING DATA. Its card lists AMI and names no split. The card of its speaker
+# encoder lists AMI train and dev, so its row answers yes to the dev question
+# (docs/rules/data_use.md).
+name: nemotron_transcribe
+adapter: subprocess
+access: open
+version: "3.5"
+params:
+  venv: venv
+  model: nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B
+  # The Hugging Face commit, read on 25 December 2026. BF16 weights.
+  revision: c889ab03f31f12d73b74227bc56f3d3b22ac1fa6
+  prompt: >-
+    Transcribe this audio. Include all spoken words and verbal fillers. Write numbers as spoken.
+    Use no punctuation and no capitalization. Start every speaker turn with a speaker tag such as
+    <spk:0>, <spk:1>, <spk:2>, etc.; assign one stable tag per speaker and keep speaker identities
+    consistent. Output only the speaker-tagged transcript.
+  # The server options of the model card, as it gives them.
+  server_args:
+    - --trust-remote-code
+    - --dtype=bfloat16
+    - --gpu-memory-utilization=0.94
+    - --max-model-len=65536
+    - --max-num-batched-tokens=4096
+    - --max-num-seqs=192
+    - --enable-chunked-prefill
+    - --no-enable-prefix-caching
+    - --use-replayssm
+    - --mamba-backend=flashinfer
+    - --mamba-cache-mode=none
+    - --mm-processor-cache-gb=0
+    - --no-async-scheduling
+    - '--limit-mm-per-prompt={"audio":{"count":6,"length":120000000}}'
+    - '--speculative-config={"method":"mtp","num_speculative_tokens":8}'
+    - --reasoning-parser=nemotron_v3
+    - --trust-request-mm-kwargs
+    - --middleware=nemo.collections.speechlm2.vllm.salm.ctc_serving.ctc_timestamp_middleware
