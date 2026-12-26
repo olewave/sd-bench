@@ -28,7 +28,7 @@ unranked.
 Each training-data mark on the board links to the row's section of the review page, for example
 `https://olewave.com/en/leaderboard/sd-bench/data-use#pyannote`. A board column covers every dataset of the language. It
 reads Partly when one dataset's answer is Yes and another's is No. Otherwise it reads Yes when any dataset's answer is
-Yes, Not disclosed when any is Not disclosed, and No only when all are No. AMI is the only dataset at launch, so no
+Yes, N/A when any is N/A, and No only when all are No. AMI is the only dataset at launch, so no
 column reads Partly yet. A system that used some of a split's meetings answers `yes` for that split and names the files.
 The definitions below and the split lists stay here and under `datasets/`, written once.
 
@@ -52,7 +52,7 @@ one line, `en/ami: {answer: "no", source: model_card}`. A Yes always goes per qu
 Each answer is `yes`, `no` or `not disclosed`. On this page and in every statement file, Yes means the split was used.
 
 The board asks each question the other way round, so a clean answer reads Yes there. An answer of `no` shows as a green
-Yes, `yes` as a yellow No and `not disclosed` as an orange Unstated. A column joined to Partly shows as a pale yellow
+Yes, `yes` as a yellow No and `not disclosed` as an orange N/A. A column joined to Partly shows as a pale yellow
 Partly. A clean answer that rests on the maker's word, with no released training recipe, shows as Yes\*. A missing
 answer gets the stronger mark, so telling us never costs you more than staying silent.
 
@@ -94,10 +94,10 @@ Every review follows these rules, the review of an Olewave system included.
   No is taken at its word. The review names who said it and where, so the maker stays accountable for it.
 - **A released training recipe makes a No checkable.** Anyone can rebuild the model and see its data. The board's recipe
   column shows which rows released one.
-- **A corpus named without its part reads Not disclosed.** "Trained on AMI" could mean any of its splits.
+- **A corpus named without its part reads N/A.** "Trained on AMI" could mean any of its splits.
 - **A score reported after every choice was made is evaluation.** It becomes tuning when the score helped choose a
   setting.
-- **Silence reads Not disclosed.** Most hosted systems never list what they trained on. Not disclosed is a fact about
+- **Silence reads N/A.** Most hosted systems never list what they trained on. N/A is a fact about
   the sources. It doesn't say the system did anything wrong.
 
 ## How an answer changes
