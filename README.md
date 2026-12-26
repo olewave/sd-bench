@@ -242,8 +242,9 @@ Rich Transcription evaluations, where DER began.
   to one onto reference speakers so that the pairs share the most speech. DER
   is then the seconds of error over the seconds of reference speech, pooled
   over the meetings of a cell. It can pass 100.
-- **Its three parts** say why a second was wrong. `miss_pct` is speech the
-  system gave to nobody. `fa_pct` is speech the system reported where the
+- **Its three parts** say why a second was wrong. `miss_pct` is speech
+  where the system reported fewer people than were talking, one person's time
+  for each one left out. `fa_pct` is speech the system reported where the
   reference has less. `conf_pct` is speech given to the wrong person. The
   three add up to the DER.
 - **Jaccard error rate** (`jer_pct`). Each reference speaker is scored
@@ -312,6 +313,8 @@ Rich Transcription evaluations, where DER began.
     ([arXiv 2307.11394](https://arxiv.org/abs/2307.11394)), the setting the
     CHiME-8 challenge ranks on
     ([arXiv 2407.16447](https://arxiv.org/abs/2407.16447)).
+    The limit forgives inexact word times without matching a word to the same
+    word said much later. Its authors recommend 5 s for most systems.
   - **tcpWER (AA)** is what Artificial Analysis publishes as its cpWER. The
     words tcpWER leaves over are aligned again across all speakers,
     in time order and within the same 5 s. A right word under another speaker
