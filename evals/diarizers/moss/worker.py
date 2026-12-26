@@ -41,7 +41,10 @@ def main() -> None:
 
     import torch
     from moss_transcribe_diarize import parse_transcript
-    from moss_transcribe_diarize.inference_utils import build_transcription_messages, generate_transcription
+    from moss_transcribe_diarize.inference_utils import (
+        build_transcription_messages,
+        generate_transcription,
+    )
     from transformers import AutoModelForCausalLM, AutoProcessor
 
     pin = {"revision": params["revision"], "trust_remote_code": True}
