@@ -1,0 +1,37 @@
+# Microsoft VibeVoice-ASR. TRACK 1, OPEN WEIGHTS.
+#
+# A 7B speech language model, on Qwen2.5, that writes who spoke, when and what in
+# one pass over up to 60 minutes. A whole meeting goes in at once, so there is no
+# window, no clustering step and no stitching.
+#
+# The recipe makes the calls of the maker's own script,
+# demo/vibevoice_asr_inference_from_file.py, at its defaults. That is greedy
+# decoding, batches of 2 and at most 32768 new tokens. It gives no hotwords. The
+# maker also ships a client that spots a repetition loop and tries again with
+# sampling. It is not used, so a loop stays in the output.
+#
+# WORD TIMES. The model times segments and not words. The words of a segment are
+# spread evenly over it. Its sound tags, [Music] for one, are not words, and a
+# segment it gives no speaker is not a turn. When the output stops at the token
+# limit, the complete segments before that point are kept.
+#
+# The encoder adds random noise to the speech latents by design, so the seed is
+# fixed.
+#
+# MIT, not gated. Its own venv, driven through worker.py beside this file. Set
+# SDBENCH_RAW_DIR to keep the model's text for each meeting.
+name: vibevoice
+adapter: subprocess
+access: open
+version: "ASR 7B"
+params:
+  venv: venv
+  model: microsoft/VibeVoice-ASR
+  # The Hugging Face commit, read on 25 December 2026.
+  revision: d0c9efdb8d614685062c04425d91e01b6f37d944
+  # The model repo ships no tokenizer, and the maker's code takes this one.
+  tokenizer: Qwen/Qwen2.5-7B
+  tokenizer_revision: d149729398750b98c0af14eb82c78cfe92750796
+  max_new_tokens: 32768
+  batch_size: 2
+  seed: 0

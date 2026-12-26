@@ -1,0 +1,38 @@
+system: "Microsoft VibeVoice-ASR"
+version: "microsoft/VibeVoice-ASR at d0c9efdb, code 16fb2cb"
+maker: "Microsoft"
+filled_by: "Wei Chu (@weiwchu), Olewave, from Microsoft's model card and technical report, until Microsoft files its own"
+date: "2026-12-26"
+
+# The report names the MLC-SLM challenge's training set and Fisher among its
+# fine-tuning data, with music and synthetic speech. It doesn't list the
+# recordings used for pre-training. It uses AMI to test its data pipeline and
+# reports AMI scores as evaluation.
+sources:
+  model_card: "https://huggingface.co/microsoft/VibeVoice-ASR/blob/d0c9efdb8d614685062c04425d91e01b6f37d944/README.md"
+  report: "https://arxiv.org/abs/2601.18184"
+
+datasets:
+  en/ami:
+    train:
+      answer: "not disclosed"
+      source: report
+      note: "The report doesn't list its pre-training recordings."
+    dev:
+      answer: "not disclosed"
+      source: report
+      note: "The report doesn't list its pre-training recordings."
+    test_training:
+      answer: "not disclosed"
+      source: report
+      note: "The report doesn't list its pre-training recordings."
+    test_tuning:
+      answer: "not disclosed"
+      source: report
+      note: "The report doesn't list its pre-training recordings."
+
+settings_chosen: []
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **VibeVoice-ASR 7B has run on all four AMI cells.** One model writes the words,
+  the speakers and the times of a whole meeting together.
 - **3D-Speaker has run on all four AMI cells.** It clusters speaker embeddings,
   adds overlap from pyannote's segmentation model and returns turns with no words.
 - **WeSpeaker has run on all four AMI cells.** It clusters speaker embeddings
