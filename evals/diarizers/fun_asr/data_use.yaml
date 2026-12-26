@@ -1,0 +1,38 @@
+system: "Fun-ASR-Nano"
+version: "Fun-ASR-Nano-2512 at c22c3c3c, FSMN-VAD at 2c481899, CAM++ at 4fabf087"
+maker: "Alibaba, Tongyi Lab"
+filled_by: "Wei Chu (@weiwchu), Olewave, from the model cards and the Fun-ASR report, until Alibaba files its own"
+date: "2026-12-26"
+
+# The recognizer's card says tens of millions of hours of speech and gives its
+# dataset as "custom". The cards of FSMN-VAD and CAM++ list no training data.
+sources:
+  model_card: "https://huggingface.co/FunAudioLLM/Fun-ASR-Nano-2512/blob/c22c3c3c0963baacf8f0a90f3fffe132313dd0d5/README.md"
+  report: "https://arxiv.org/abs/2509.12508"
+  vad_card: "https://huggingface.co/funasr/fsmn-vad/blob/2c4818994a011a6b339a00d246b2c40ca5fcb84c/README.md"
+  speaker_card: "https://huggingface.co/funasr/campplus/blob/4fabf087b172c8d3c2e461a824025321bfab0240/README.md"
+
+datasets:
+  en/ami:
+    train:
+      answer: "not disclosed"
+      source: model_card
+      note: "The card doesn't list its training data and doesn't mention AMI."
+    dev:
+      answer: "not disclosed"
+      source: model_card
+      note: "The card doesn't list its training data and doesn't mention AMI."
+    test_training:
+      answer: "not disclosed"
+      source: model_card
+      note: "The card doesn't list its training data and doesn't mention AMI."
+    test_tuning:
+      answer: "not disclosed"
+      source: model_card
+      note: "The card doesn't list its training data and doesn't mention AMI."
+
+settings_chosen: []
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fun-ASR-Nano has run on all four AMI cells.** FunASR's own pipeline cuts
+  the meeting at its silences, transcribes each piece and clusters the speakers.
 - **MOSS-Transcribe-Diarize 0.9B has run on all four AMI cells.** One model writes the words,
   the speakers and the times of a whole meeting together.
 - **NVIDIA Nemotron 3.5 Transcribe has run on all four AMI cells.** A speech language model that
