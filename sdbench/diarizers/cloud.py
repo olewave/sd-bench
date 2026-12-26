@@ -615,6 +615,30 @@ class Voxtral(CloudDiarizer):
         return [Turn(str(s["speaker_id"]), s["start"], s["end"]) for s in self.segments(response)]
 
 
+class Grok(CloudDiarizer):
+    """xAI's speech-to-text with ``diarize`` on. Each word carries a speaker number."""
+
+    key_envs = ("XAI_STT_API_KEY", "XAI_API_KEY")
+
+    def options(self) -> dict:
+        p = self.params
+        return {"model": p.get("model", "grok-voice-transcribe-2.0"), "language": p.get("language", "en"),
+                "diarize": "true"}
+
+    def request(self, audio: bytes, options: dict) -> dict:
+        body, ctype = multipart(options, "file", audio)  # the file goes last, as xAI asks
+        return post("https://api.grok.com/v1/stt", body, {"Authorization": f"Bearer {self.key()}", "Content-Type": ctype},
+                    timeout_s=self.params.get("timeout_s", 1800), retries=self.params.get("retries", 5))
+
+    def words(self, response: dict) -> list[Turn]:
+        return [Turn(str(w["speaker"]), w["start"], w["end"], "".join(w["text"].split()))
+                for w in response.get("words") or [] if w.get("speaker") is not None]
+
+    def turns(self, response: dict) -> list[Turn]:
+        return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
+                                self.params.get("max_gap_s", 0.2))
+
+
 class GoogleChirp(CloudDiarizer):
     """Google Cloud Speech-to-Text v2, Chirp 3 in a batch job with ``diarizationConfig``. Each word carries a speaker label.
 

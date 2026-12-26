@@ -60,8 +60,9 @@ reproducible from a single command.
   [IBM Watson Speech to Text](https://www.ibm.com/products/speech-to-text)
   have run on AMI dev and test, each on the headset mix and on the distant
   microphone.
-  [Google Chirp 3](https://cloud.google.com/speech-to-text/v2/docs/chirp_3-model) and
-  [Voxtral Small Transcribe 3.1](https://docs.mistral.ai/models/voxtral-small-transcribe-3-1) are wired and not run yet.
+  [Google Chirp 3](https://cloud.google.com/speech-to-text/v2/docs/chirp_3-model),
+  [Voxtral Small Transcribe 3.1](https://docs.mistral.ai/models/voxtral-small-transcribe-3-1) and
+  [Grok Voice Transcribe 2.0](https://docs.x.ai/developers/model-capabilities/audio/speech-to-text) are wired and not run yet.
 
 **Results** are on the
 [leaderboard](https://olewave.com/en/leaderboard/sd-bench), and the
@@ -331,7 +332,7 @@ of speakers.
 
 ## Status
 
-The roster is listed at the top. Every system on it but the 2 APIs marked "not run yet" has run on AMI dev
+The roster is listed at the top. Every system on it but the 3 APIs marked "not run yet" has run on AMI dev
 and test, each on the headset mix and on the distant microphone, and is scored
 against the reference that ships here. Their numbers are on the
 [leaderboard](https://olewave.com/en/leaderboard/sd-bench). The ten commercial APIs ran on 22 December 2026, and each

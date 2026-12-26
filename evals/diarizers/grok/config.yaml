@@ -1,0 +1,30 @@
+# Grok Voice Transcribe 2.0, by xAI. TRACK 1, COMMERCIAL. NOT RUN YET.
+#
+# The speech-to-text endpoint with diarize on. Each word comes back with a
+# speaker number, and Track 1 joins the words into turns. A file can be 500 MB.
+# Filler words are left out, which is xAI's default.
+#
+# CREDENTIAL: XAI_STT_API_KEY (or XAI_API_KEY),
+# from the environment or .sdbench.env (gitignored). Never put a key in this
+# file. It is tracked and public.
+# https://docs.x.ai/developers/model-capabilities/audio/speech-to-text
+#
+# NOT REPRODUCIBLE THE WAY AN OPEN CHECKPOINT IS. See the Deepgram recipe for why
+# `access: commercial` is declared here.
+#
+# NO SPEAKER COUNT IS SENT, so the service decides.
+name: grok
+adapter: grok
+access: commercial
+version: "grok-voice-transcribe-2.0"
+params:
+  model: grok-voice-transcribe-2.0
+  language: en
+  timeout_s: 1800
+  # THE ROW'S ONE SETTING, as in the Deepgram recipe. To be chosen by a sweep on
+  # AMI dev from 0 to 2 s.
+  max_gap_s: 0.2
+  retries: 5
+  cache: true
+  # Uncomment to cap spend while testing a new key.
+  # max_calls: 2

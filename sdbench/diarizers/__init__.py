@@ -29,6 +29,7 @@ _REGISTRY = {
     "aws_transcribe": "sdbench.diarizers.cloud:AwsTranscribe",
     "zoom_scribe": "sdbench.diarizers.cloud:ZoomScribe",
     "voxtral": "sdbench.diarizers.cloud:Voxtral",
+    "grok": "sdbench.diarizers.cloud:Grok",
     "google_chirp": "sdbench.diarizers.cloud:GoogleChirp",
     "ibm": "sdbench.diarizers.cloud:IBMWatson",
 }
