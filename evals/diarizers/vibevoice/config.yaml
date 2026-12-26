@@ -12,8 +12,11 @@
 #
 # WORD TIMES. The model times segments and not words. The words of a segment are
 # spread evenly over it. Its sound tags, [Music] for one, are not words, and a
-# segment it gives no speaker is not a turn. When the output stops at the token
-# limit, the complete segments before that point are kept.
+# segment it gives no speaker is not a turn.
+#
+# CUT ANSWERS. An answer that stops at the token limit is broken JSON, and the
+# maker's own parser returns nothing for it. This recipe keeps the complete
+# segments before the cut.
 #
 # The encoder adds random noise to the speech latents by design, so the seed is
 # fixed.
