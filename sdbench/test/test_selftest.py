@@ -7,7 +7,7 @@ import pytest
 from sdbench.runner import ROOT
 from sdbench.schema import Turn, load_rttm
 from sdbench.score.der import join_pauses, noscore_zones, score_cell
-from sdbench.score.words import cp_errors
+from sdbench.score.words import cp_errors, scored_chime8
 from sdbench.selftest import run_selftest
 
 
@@ -111,6 +111,24 @@ def test_the_chime_versions_count_a_word_under_the_wrong_speaker_twice_and_aa_on
                      hyp_words={"r": moved})[0]
     assert (row["cpwer_chime_pct"], row["cpwer_aa_pct"], row["tcpwer_chime_pct"], row["tcpwer_aa_pct"]) == (
         round(200 / 6, 4), round(100 / 6, 4), round(200 / 6, 4), round(100 / 6, 4))
+
+
+def test_cpwer_and_tcpwer_use_the_chime8_word_rule_and_aa_does_not():
+    ref = [Turn("A", 0, 1, "It's"), Turn("A", 1, 2, "twenty"), Turn("A", 2, 3, "Euros,"),
+           Turn("A", 3, 4, "okay"), Turn("B", 4, 5, "Mm-hmm"), Turn("B", 5, 6, "colour")]
+    hyp = [Turn("x", 0, 0.5, "it"), Turn("x", 0.5, 1, "is"), Turn("x", 1, 2, "20"), Turn("x", 2, 3, "euros"),
+           Turn("x", 3, 4, "OK."), Turn("y", 5, 6, "color")]
+    assert [(w.speaker, w.start, w.end, w.word) for w in scored_chime8(ref)[:3]] == [
+        ("A", 0, 0.5, "it"), ("A", 0.5, 1, "is"), ("A", 1, 2, "twenty")]
+    e = cp_errors(ref, hyp)
+    assert (e["cp_chime_err"], e["tcp_chime_err"], e["w_chime8"]) == (0, 0, 6)
+    # AA's rule has four wrong words, it's, twenty, okay and colour. The system's extra is and the
+    # missed mm-hmm then pair up in the second pass and cost one more.
+    assert (e["cp_aa_err"], e["tcp_aa_err"]) == (5, 5)
+    row = score_cell({"r": [Turn(w.speaker, w.start, w.end) for w in ref]}, {}, words={"r": ref},
+                     hyp_words={"r": hyp})[0]
+    assert (row["cpwer_chime_pct"], row["cpwer_aa_pct"]) == (0.0, round(500 / 6, 4))
+    assert (row["ref_words"], row["ref_words_chime8"]) == (6, 6)
 
 
 def test_the_shipped_ami_reference_has_every_dev_and_test_meeting():

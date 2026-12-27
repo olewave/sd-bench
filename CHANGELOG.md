@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **cpWER and tcpWER use CHiME-8's word rule.** Both sides go through the
+  challenge's text normalizer, which writes out contractions and numbers, uses
+  American spelling and leaves out sounds such as hmm and mm-hmm. The scores now
+  compare with published ones that use the same rule. They change for every
+  system, so `cpwer_chime_pct` and `tcpwer_chime_pct` from 0.6.0 and earlier do
+  not compare with these. `ref_words_chime8` holds their new denominator. WDER,
+  cpWER (AA) and tcpWER (AA) keep their word rule and their values.
 - **3D-Speaker has run on all four AMI cells.** It clusters speaker embeddings,
   adds overlap from pyannote's segmentation model and returns turns with no words.
 - **WeSpeaker has run on all four AMI cells.** It clusters speaker embeddings

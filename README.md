@@ -298,13 +298,19 @@ Rich Transcription evaluations, where DER began.
 - **cpWER and tcpWER**, in two versions each, for a system that returns its
   own words as `LEXEME` lines in its RTTM. Each speaker's words are joined in
   time order on both sides, and speakers are paired one to one with the fewest
-  errors. The words follow the rules of WDER, and errors count over the scored
-  reference words. A system that returns only turns has none of the four.
+  errors. A system that returns only turns has none of the four.
 
   | | A right word under the wrong speaker costs two | It costs one |
   |---|---|---|
   | Times ignored | cpWER, `cpwer_chime_pct` | cpWER (AA), `cpwer_aa_pct` |
   | Words align only within 5 s | tcpWER, `tcpwer_chime_pct` | tcpWER (AA), `tcpwer_aa_pct` |
+
+  cpWER and tcpWER clean the words on both sides with the text normalizer of the
+  CHiME-8 challenge, so they compare with published results that use it. It
+  writes out contractions and numbers, uses American spelling and leaves out
+  fillers and sounds such as hmm and mm-hmm. It runs on each word by itself, and
+  a word it splits gives its time in equal parts to the new words. The AA
+  versions follow the word rule of WDER above, which is Artificial Analysis's.
 
   - **cpWER** is the CHiME-6 challenge's own (Watanabe et al.,
     [arXiv 2004.09249](https://arxiv.org/abs/2004.09249)). A right word under
@@ -323,8 +329,9 @@ Rich Transcription evaluations, where DER began.
   - **cpWER (AA)** runs the same second pass after cpWER, with no
     time limit.
 - **Counts.** `ref_speech_s` is the denominator, the reference speech outside
-  the unscored zones. `ref_words` is the denominator of the word scores, the
-  scored words of the reference. `n_recordings` and `n_absent`
+  the unscored zones. `ref_words` is the denominator of WDER and the AA
+  versions, the reference words their rule scores. `ref_words_chime8` is the
+  denominator of cpWER and tcpWER. `n_recordings` and `n_absent`
   say how many meetings the cell holds and how many the system returned
   nothing for. An absent meeting stays in the denominator as missed speech,
   so skipping hard material costs the row.
