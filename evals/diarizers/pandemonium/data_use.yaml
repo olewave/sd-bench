@@ -1,0 +1,40 @@
+system: "Pandemonium"
+version: "BUT-FIT/Pandemonium at 92909594 and nvidia/Nemotron-3-Diarization at 52a43267, code 1905ceb"
+maker: "Brno University of Technology, BUT Speech@FIT"
+filled_by: "Wei Chu (@weiwchu), Olewave, from BUT's and NVIDIA's model cards, until BUT files its own"
+date: "2026-12-28"
+
+# The Pandemonium card trains its last stage on the "NOTSOFAR-1 and AMI
+# single-distant-microphone training sets". The row's diarizer is Nemotron 3
+# Diarization, whose card lists AMI as "Train and development". The checkpoint
+# is "the best epoch by validation cpWER". The card doesn't name the validation
+# set, and the published configuration leaves its path blank.
+sources:
+  model_card: "https://huggingface.co/BUT-FIT/Pandemonium/blob/92909594c6e3d47e1a98c261eaaf045b907bb1b1/README.md"
+  configuration: "https://huggingface.co/BUT-FIT/Pandemonium/blob/92909594c6e3d47e1a98c261eaaf045b907bb1b1/pandemonium.yaml"
+  diarizer_card: "https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/52a432672732425e4c19765b9fec9b5810e6f4ba/README.md"
+
+datasets:
+  en/ami:
+    train:
+      answer: "yes"
+      source: model_card
+      files: "the AMI single distant microphone training set, read as all of train.list"
+    dev:
+      answer: "yes"
+      source: diarizer_card
+      files: "the AMI development meetings, read as all of dev.list, in the diarizer"
+    test_training:
+      answer: "no"
+      source: model_card
+      note: "The card lists AMI's training set only, and the diarizer's card lists train and development only."
+    test_tuning:
+      answer: "not disclosed"
+      source: configuration
+      note: "The checkpoint was chosen by validation cpWER, and the validation set isn't named."
+
+settings_chosen: []
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.

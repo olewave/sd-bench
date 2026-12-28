@@ -1,0 +1,34 @@
+# BUT Pandemonium with NVIDIA Nemotron 3 Diarization. OPEN WEIGHTS.
+#
+# Two models. Nemotron 3 Diarization finds the speakers, and Pandemonium, a
+# speech recognizer from BUT Speech@FIT built on Parakeet, writes down the words
+# of each one. This is the pipeline its authors release and recommend, with the
+# recognizer conditioned on the diarizer's speaker probabilities. The recipe
+# calls their demo/pipeline.py and changes no setting of it.
+#
+# Its own venv, with NeMo from source, and driven through worker.py beside this
+# file. A whole meeting goes through in one pass. English only, up to 8 speakers.
+#
+# WORDS AND TURNS. The recognizer times every word, in steps of 80 ms, and the
+# recipe uses those times. The turns are the pipeline's own utterances, the words
+# of one speaker joined over pauses of up to 1 s. They are the recognizer's
+# answer and not the diarizer's segments, which the nemotron recipe scores.
+#
+# Pandemonium is CC-BY-4.0, its code Apache 2.0 and the diarizer OpenMDW 1.1. None
+# is gated.
+#
+# TRAINING DATA. The Pandemonium card lists the AMI single distant microphone
+# training set, and the diarizer's card lists AMI train and dev, so the row
+# answers yes to the dev question (docs/rules/data_use.md).
+name: pandemonium
+adapter: subprocess
+access: open
+version: "Pandemonium + Nemotron-3-Diarization"
+params:
+  venv: venv
+  model: BUT-FIT/Pandemonium
+  # Both Hugging Face commits were read on 25 December 2026.
+  revision: 92909594c6e3d47e1a98c261eaaf045b907bb1b1
+  diarizer: nvidia/Nemotron-3-Diarization
+  # NeMo's from_pretrained cannot pin a commit, so the worker checks this one.
+  diarizer_revision: 52a432672732425e4c19765b9fec9b5810e6f4ba
