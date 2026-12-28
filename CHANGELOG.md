@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **pyannoteAI Precision-3 is wired and not run yet.** A new adapter, `precision`, calls
-  pyannoteAI's API with speaker labels on.
+  pyannoteAI's API with word-level segments.
 - **Qwen-Audio-3.1-ASR-Flash has run on all four AMI cells.** A new adapter, `qwen_audio`, calls
   Alibaba Cloud's API with speaker labels on.
 - **Gladia Solaria-3 is wired and not run yet.** A new adapter, `gladia`, calls
