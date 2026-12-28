@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.7.0, 28 December 2026
+
+cpWER and tcpWER now clean words with the CHiME-8 challenge's rule, so both
+change for every system. Rescore a hypothesis you scored with 0.6.0. You don't
+need to run the system again. Five open models join as recipes, and each row
+gains the speaker count error.
 
 - **cpWER and tcpWER use CHiME-8's word rule.** Both sides go through the
   challenge's text normalizer, which writes out contractions and numbers, uses

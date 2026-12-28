@@ -379,7 +379,7 @@ and the AMI reference keeps its licence, CC BY 4.0, beside it.
 SD-Bench is a name of Olewave, LLC. Results that Olewave runs under the
 published protocol are SD-Bench results. Results you produce with this code
 are welcome, and you can describe them as scored with the SD-Bench scorer,
-version 0.6. The Apache 2.0 license covers the code. The name stays with
+version 0.7. The Apache 2.0 license covers the code. The name stays with
 Olewave.
 
 ### What this repository leaves out, and why
