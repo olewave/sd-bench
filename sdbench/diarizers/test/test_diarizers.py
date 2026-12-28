@@ -403,16 +403,20 @@ def test_qwen_audio_reads_the_signed_result_without_the_key(tmp_path, monkeypatc
     assert out.words == [Turn("0", 0.0, 0.4, "We're"), Turn("0", 0.5, 0.9, "here"), Turn("1", 1.0, 1.5, "hello")]
 
 
-def test_precision_returns_overlapping_turns_as_they_come(tmp_path, monkeypatch):
+def test_precision_asks_for_word_segments_and_returns_them_as_they_come(tmp_path, monkeypatch):
     monkeypatch.setattr(cloud, "aws", lambda params, *args: {"text": "https://s3/x"})
     monkeypatch.setenv("AWS_S3_BUCKET", "bucket")
     turn = lambda spk, s, e: {"speaker": spk, "start": s, "end": e}
     sent = _stub(monkeypatch, tmp_path, "PYANNOTEAI_API_KEY", [
         {"jobId": "j1", "status": "created"}, {"status": "running"},
-        {"status": "succeeded", "output": {"diarization": [turn("SPEAKER_00", 0, 2), turn("SPEAKER_01", 1.5, 3)]}}])
+        {"status": "succeeded", "output": {"diarization": [
+            turn("SPEAKER_00", 0, 0.5), turn("SPEAKER_01", 0.4, 0.9), turn("SPEAKER_00", 0.75, 1), turn("SPEAKER_00", 1.5, 2)]}}])
     out = cloud.Precision("precision", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
-    assert json.loads(sent[0][1]) == {"model": "precision-3", "url": "https://s3/x"}
-    assert out.turns == [Turn("SPEAKER_00", 0, 2), Turn("SPEAKER_01", 1.5, 3)] and not out.words
+    assert json.loads(sent[0][1]) == {"model": "precision-3", "segments": "word", "url": "https://s3/x"}
+    # a short pause stays a pause, and the overlap is kept
+    assert out.turns == [Turn("SPEAKER_00", 0, 0.5), Turn("SPEAKER_01", 0.4, 0.9),
+                         Turn("SPEAKER_00", 0.75, 1), Turn("SPEAKER_00", 1.5, 2)]
+    assert not out.words
 
 
 def test_google_chirp_uploads_runs_a_batch_job_and_deletes_the_audio(tmp_path, monkeypatch):
