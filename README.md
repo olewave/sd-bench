@@ -41,18 +41,18 @@ scores both.
 the speech regions or any other part of the reference. Every run is
 reproducible from a single command.
 
-**Thirteen systems scored**, three open models and ten commercial APIs.
+**Nineteen systems scored**, nine open models and ten commercial APIs.
 
 - **Diarizers**, returning speaker turns.
   [DiariZen](https://huggingface.co/BUT-FIT/diarizen-wavlm-large-s80-md-v2) of BUT Speech@FIT ·
   [NVIDIA Nemotron 3 Diarization](https://huggingface.co/nvidia/Nemotron-3-Diarization) ·
-  [pyannote community-1](https://huggingface.co/pyannote/speaker-diarization-community-1)
-- **Open models run and not on the leaderboard yet.**
+  [pyannote community-1](https://huggingface.co/pyannote/speaker-diarization-community-1) ·
+  [WeSpeaker](https://github.com/wenet-e2e/wespeaker) ·
+  [3D-Speaker](https://github.com/modelscope/3D-Speaker)
+- **Open models that return words**, each with a speaker.
   [NVIDIA Nemotron 3.5 Transcribe](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B) ·
   [MOSS-Transcribe-Diarize](https://huggingface.co/OpenMOSS-Team/MOSS-Transcribe-Diarize) ·
   [Fun-ASR-Nano](https://huggingface.co/FunAudioLLM/Fun-ASR-Nano-2512) with CAM++ ·
-  [WeSpeaker](https://github.com/wenet-e2e/wespeaker) ·
-  [3D-Speaker](https://github.com/modelscope/3D-Speaker) ·
   [Pandemonium](https://huggingface.co/BUT-FIT/Pandemonium) with Nemotron 3 Diarization
 - **Commercial APIs** run over plain HTTPS with no vendor SDK.
   [Deepgram Nova-3](https://deepgram.com/),

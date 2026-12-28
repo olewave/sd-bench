@@ -8,14 +8,16 @@ kept by Olewave and are no part of the open release.
 
 ## Snapshots
 
-The first snapshot scores AMI test on the headset mix and on the distant
+Every snapshot scores AMI test on the headset mix and on the distant
 microphone. AMI dev is where each API's one setting is chosen.
 
 | Snapshot | Systems | Cells |
 |---|---|---|
 | December 2026, scored by 0.6.0 | 13, three open models and ten commercial APIs | AMI test headset, AMI test distant |
+| 28 December 2026, scored by 0.7.0 | 19, nine open models and ten commercial APIs | AMI test headset, AMI test distant |
 
-Each snapshot names the release that produced it.
+Each snapshot names the release that produced it. cpWER and tcpWER changed their
+word rule in 0.7.0, so theirs don't compare across the two.
 
 ## Retired rows
 
