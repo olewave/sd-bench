@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Pandemonium has run on all four AMI cells.** Nemotron 3 Diarization finds the
+  speakers, and BUT's recognizer writes the words of each one with their times.
+
 ## 0.7.0, 28 December 2026
 
 cpWER and tcpWER now clean words with the CHiME-8 challenge's rule, so both
