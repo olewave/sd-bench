@@ -781,13 +781,17 @@ class QwenAudio(CloudDiarizer):
 
 
 class Precision(CloudDiarizer):
-    """pyannoteAI's diarization job. It returns turns and no words."""
+    """pyannoteAI's diarization job, with ``segments: word``. It returns word-aligned times with speakers, and no text.
+
+    The service's own default is ``turn``, whose segments run across a speaker's pauses. The segments are
+    scored as the service returns them, and no pause is joined.
+    """
 
     key_envs = ("PYANNOTE_STT_API_KEY", "PYANNOTEAI_API_KEY")
     base = "https://api.pyannote.ai/v1"
 
     def options(self) -> dict:
-        return {"model": self.params.get("model", "precision-3")}
+        return {"model": self.params.get("model", "precision-3"), "segments": self.params.get("segments", "word")}
 
     def request(self, audio: bytes, options: dict) -> dict:
         auth, retries = {"Authorization": f"Bearer {self.key()}"}, self.params.get("retries", 5)
