@@ -4,6 +4,8 @@
 
 - **Pandemonium has run on all four AMI cells.** Nemotron 3 Diarization finds the
   speakers, and BUT's recognizer writes the words of each one with their times.
+- **The leaderboard holds nineteen systems, scored by 0.7.0.** Fourteen of them
+  return words and are scored on who said what.
 
 ## 0.7.0, 28 December 2026
 
