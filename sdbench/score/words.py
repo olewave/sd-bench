@@ -4,9 +4,18 @@
 """The word scores, WDER, cpWER and tcpWER, each in two versions named metric (institute). AA
 is Artificial Analysis.
 
-Both read the reference's words, its LEXEME lines. A word is scored in lower case with the
-punctuation at its ends taken off. Fillers (``FILLERS``) are not scored and backchannels such as
-mm-hmm are, as Artificial Analysis scores them. Both versions of each score count the same words.
+All read the reference's words, its LEXEME lines, under one of two word rules.
+
+    WDER and the AA versions    lower case, with the punctuation at a word's ends taken off.
+                                Fillers (``FILLERS``) are not scored and backchannels such as
+                                mm-hmm are, as Artificial Analysis scores them.
+    cpWER and tcpWER            CHiME-8's text normalizer (sdbench/score/chime8). It writes out
+                                contractions and numbers, uses American spelling and leaves out
+                                fillers and sounds such as hmm and mm-hmm.
+
+The normalizer runs on each word by itself, so every word keeps its time. A word it splits, such
+as it's, gives its time in equal parts to the new words. The two rules leave a different number of
+reference words, and each score is divided by its own.
 
 WDER, the word diarization error rate, asks who said each reference word and needs no words from
 the system. Each word goes to the system speaker that covers most of its time, and a word no
@@ -25,8 +34,8 @@ is why Artificial Analysis counts missed words.
 
 cpWER and tcpWER need the system's own words, as LEXEME lines in its RTTM. Each speaker's words
 are joined in time order on both sides, and speakers are paired one to one with the fewest
-errors. The four versions differ in two things, whether two words may align at any distance in
-time, and what a right word under the wrong speaker costs.
+errors. Besides the word rule the four versions differ in two things, whether two words may align
+at any distance in time, and what a right word under the wrong speaker costs.
 
     cpWER              cpwer_chime_pct    times ignored, a wrong-speaker word costs 2
     cpWER (AA)         cpwer_aa_pct       times ignored, a wrong-speaker word costs 1
@@ -35,11 +44,10 @@ time, and what a right word under the wrong speaker costs.
 
 cpWER is the challenge's own (Watanabe et al., 2020). tcpWER adds the 5 s
 collar of von Neumann et al. (2023), the setting CHiME-8 ranks on. In both, a right word under
-the wrong speaker is a deletion and an insertion. Each AA version aligns the words its CHiME
-version leaves over a second time, across all speakers in time order, and within the same 5 s
+the wrong speaker is a deletion and an insertion. Each AA version aligns the words that pass
+leaves over a second time, across all speakers in time order, and within the same 5 s
 for tcpWER. A right word under another speaker then costs one, as does a different word.
-tcpWER (AA) is what Artificial Analysis publishes as cpWER. All four count their errors over the
-scored reference words.
+tcpWER (AA) is what Artificial Analysis publishes as cpWER.
 """
 
 from __future__ import annotations
@@ -50,15 +58,26 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 from sdbench.schema import Turn
+from sdbench.score.chime8 import normalize
 
 FILLERS = {"uh", "um", "er", "erm"}
 COLLAR_S = 5.0  # Artificial Analysis's cpWER aligns two words only this close in time
 
 
 def scored(words: list[Turn]) -> list[Turn]:
-    """The words that are scored, normalized, in time order."""
+    """The words WDER and the AA versions score, in time order."""
     out = [Turn(w.speaker, w.start, w.end, re.sub(r"^\W+|\W+$", "", w.word.lower())) for w in words]
     return sorted((w for w in out if w.word and w.word not in FILLERS), key=lambda w: (w.start, w.end))
+
+
+def scored_chime8(words: list[Turn]) -> list[Turn]:
+    """The words cpWER and tcpWER score, in time order."""
+    out = []
+    for w in words:
+        parts = normalize(w.word).split()
+        t = np.linspace(w.start, w.end, len(parts) + 1).tolist()
+        out += [Turn(w.speaker, a, b, p) for a, b, p in zip(t, t[1:], parts)]
+    return sorted(out, key=lambda w: (w.start, w.end))
 
 
 def _cover(turns: list[Turn], speakers: list[str], a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -143,8 +162,18 @@ def _pair(cost: np.ndarray, nr: np.ndarray, nh: np.ndarray) -> tuple[np.ndarray,
 
 
 def cp_errors(ref_words: list[Turn], hyp_words: list[Turn]) -> dict:
-    """The errors of cpWER and tcpWER for one recording, each in its CHiME version and in AA's."""
-    ref, hyp = scored(ref_words), scored(hyp_words)
+    """The errors of cpWER and tcpWER for one recording, each in its CHiME version and in AA's,
+    and the reference words the CHiME versions score."""
+    ref = scored_chime8(ref_words)
+    (cp_chime, _), (tcp_chime, _) = _cp_errors(ref, scored_chime8(hyp_words))
+    (_, cp_aa), (_, tcp_aa) = _cp_errors(scored(ref_words), scored(hyp_words))
+    return {"cp_chime_err": cp_chime, "cp_aa_err": cp_aa, "tcp_chime_err": tcp_chime,
+            "tcp_aa_err": tcp_aa, "w_chime8": len(ref)}
+
+
+def _cp_errors(ref: list[Turn], hyp: list[Turn]) -> tuple[tuple[int, int], tuple[int, int]]:
+    """The CHiME and the AA version's errors over the same words, with times ignored and then
+    within the collar."""
     ids: dict[str, int] = {}
     rw, hw = (np.array([ids.setdefault(w.word, len(ids)) for w in ws], dtype=int) for ws in (ref, hyp))
     rs, re_, hs, he = (np.array([getattr(w, k) for w in ws]) for ws in (ref, hyp) for k in ("start", "end"))
@@ -183,5 +212,4 @@ def cp_errors(ref_words: list[Turn], hyp_words: list[Turn]) -> dict:
         same = (s == 0) & (person[hk[lh]][None, :] == rk[lr][:, None])  # right word, right person
         return chime, subs + _edit(np.where(s == 2, 2, np.where(same, 0, 1)).astype(np.int8))
 
-    (cp_chime, cp_aa), (tcp_chime, tcp_aa) = two_passes(False), two_passes(True)
-    return {"cp_chime_err": cp_chime, "cp_aa_err": cp_aa, "tcp_chime_err": tcp_chime, "tcp_aa_err": tcp_aa}
+    return two_passes(False), two_passes(True)

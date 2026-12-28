@@ -17,6 +17,12 @@ NIST md-eval, and the Jaccard error rate follows the Second DIHARD Challenge
 (Ryant et al., 2019). Both are written from the definitions. No code is taken
 from md-eval, dscore or pyannote.metrics.
 
+sdbench/score/chime8/ is the text normalizer of the CHiME-8 challenge, from
+chime-utils (https://github.com/chimechallenge/chime-utils), Copyright 2024
+Samuele Cornell, which adapts the normalizer of OpenAI Whisper, Copyright 2022
+OpenAI. Both are distributed under the MIT License, not under the Apache
+License. The license texts are in sdbench/score/chime8/LICENSE.
+
 datasets/languages/en/ami/reference/ is derived from the manual annotations
 1.6.2 of the AMI Meeting Corpus (CC BY 4.0, University of Edinburgh). It holds
 the corpus's words, speakers and vocal sounds, with the words timed again by

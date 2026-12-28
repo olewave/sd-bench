@@ -47,6 +47,9 @@ include = ["sdbench*"]
 # good for finding them and wrong for shipping them. Exclude them from wheels.
 exclude = ["sdbench*.test", "sdbench*.test.*"]
 
+[tool.setuptools.package-data]
+"sdbench.score.chime8" = ["*.json", "LICENSE"]
+
 [tool.pytest.ini_options]
 testpaths = ["sdbench"]
 addopts = "-q"
@@ -59,6 +62,7 @@ target-version = "py311"
 extend-exclude = [
     "evals/*/*/repo/",
     "evals/*/*/venv/",
+    "sdbench/score/chime8/",  # CHiME-8's code, kept as upstream wrote it
 ]
 
 [tool.ruff.lint]

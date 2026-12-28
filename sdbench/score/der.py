@@ -209,7 +209,7 @@ def score_cell(ref: dict[str, list[Turn]], hyp: dict[str, list[Turn]],
     tot = {k: sum(r[k] for r in per) for k in ("ref_s", "miss_s", "fa_s", "conf_s", "n_ref_spk", "jer_sum",
                                                "bnd_hit", "bnd_ref", "bnd_hyp", "w_right", "w_wrong",
                                                "w_missed", *(("cp_chime_err", "cp_aa_err", "tcp_chime_err",
-                                                              "tcp_aa_err") if hyp_words else ()))}
+                                                              "tcp_aa_err", "w_chime8") if hyp_words else ()))}
     if tot["ref_s"] <= 0:
         raise ValueError("the reference holds no speech")
 
@@ -231,12 +231,13 @@ def score_cell(ref: dict[str, list[Turn]], hyp: dict[str, list[Turn]],
         "spk_exact_pct": pct(off.count(0), len(off)),
         "wder_aa_pct": pct(tot["w_wrong"] + tot["w_missed"], n_words),
         "wder_google_pct": pct(tot["w_wrong"], heard),
-        "cpwer_chime_pct": pct(tot["cp_chime_err"], n_words) if hyp_words else None,
+        "cpwer_chime_pct": pct(tot["cp_chime_err"], tot["w_chime8"]) if hyp_words else None,
         "cpwer_aa_pct": pct(tot["cp_aa_err"], n_words) if hyp_words else None,
-        "tcpwer_chime_pct": pct(tot["tcp_chime_err"], n_words) if hyp_words else None,
+        "tcpwer_chime_pct": pct(tot["tcp_chime_err"], tot["w_chime8"]) if hyp_words else None,
         "tcpwer_aa_pct": pct(tot["tcp_aa_err"], n_words) if hyp_words else None,
         "ref_speech_s": round(tot["ref_s"], 3),
         "ref_words": n_words,
+        "ref_words_chime8": tot["w_chime8"] if hyp_words else None,
         "n_recordings": len(per),
         "n_absent": sum(1 for rec in ref if not hyp.get(rec)),
     }
