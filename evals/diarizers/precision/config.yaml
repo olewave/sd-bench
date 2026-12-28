@@ -1,6 +1,8 @@
 # pyannoteAI Precision-3, by pyannoteAI. TRACK 1, COMMERCIAL. NOT RUN YET.
 #
-# A diarization job. It returns turns and no words, so this row has no word
+# A diarization job with word-level segments. The service's default is `turn`, whose
+# segments run across a speaker's pauses. `segments: word` follows the words instead.
+# The answer holds times and speakers but no text, so this row has no word
 # scores of its own. The job reads the audio from a URL, so the WAV goes behind an
 # S3 link and is deleted after the answer. Every sensitivity is left at its default.
 #
@@ -20,6 +22,7 @@ access: commercial
 version: "precision-3"
 params:
   model: precision-3
+  segments: word
   timeout_s: 7200
   retries: 5
   cache: true
