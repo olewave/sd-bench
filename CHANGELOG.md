@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **pyannoteAI Precision-3 has run on all four AMI cells.** A new adapter, `precision`, calls
+  pyannoteAI's API with word-level segments. Matías Di Bernardo of pyannoteAI chose that
+  setting and answered the data use questions.
 - **Pandemonium has run on all four AMI cells.** Nemotron 3 Diarization finds the
   speakers, and BUT's recognizer writes the words of each one with their times.
 - **The leaderboard holds nineteen systems, scored by 0.7.0.** Fourteen of them

@@ -68,6 +68,7 @@ reproducible from a single command.
   have run on AMI dev and test, each on the headset mix and on the distant
   microphone.
   [Google Chirp 3](https://cloud.google.com/speech-to-text/v2/docs/chirp_3-model) is wired and not run yet.
+  [pyannoteAI Precision-3](https://docs.pyannote.ai/api-reference/diarize) has run and joins the leaderboard at its next update.
 
 **Results** are on the
 [leaderboard](https://olewave.com/en/leaderboard/sd-bench), and the
