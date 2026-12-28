@@ -28,6 +28,7 @@ answer itself is the vendor's JSON as returned, untouched.
 from __future__ import annotations
 
 import base64
+import contextlib
 import datetime
 import hashlib
 import json
@@ -121,6 +122,24 @@ def aws(params: dict, *args: str) -> dict:
         raise DiarizerError(f"aws {args[0]} {args[1]}: {r.stderr.strip()[:300]}")
     out = r.stdout.strip()
     return {} if not out else json.loads(out) if out[0] in "{[" else {"text": out}
+
+
+@contextlib.contextmanager
+def s3_link(params: dict, name: str, audio: bytes, expires_s: int = 3600):
+    """A link to the WAV in the recipe's S3 bucket, for an API that reads audio from a URL. Deleted on the way out."""
+    bucket = params.get("bucket") or os.environ.get("AWS_S3_BUCKET")
+    if not bucket:
+        raise DiarizerError("no bucket. Set AWS_S3_BUCKET in .sdbench.env")
+    uri = f"s3://{bucket}/sdbench/{name}/{hashlib.sha256(audio).hexdigest()[:24]}.wav"
+    with tempfile.NamedTemporaryFile(suffix=".wav") as f:
+        f.write(audio)
+        f.flush()
+        aws(params, "s3", "cp", "--only-show-errors", f.name, uri)
+    try:
+        yield aws(params, "s3", "presign", uri, "--expires-in", str(expires_s))["text"]
+    finally:  # the audio is not left in the bucket
+        with contextlib.suppress(DiarizerError):
+            aws(params, "s3", "rm", "--only-show-errors", uri)
 
 
 def flac(audio: bytes) -> bytes:
@@ -580,6 +599,33 @@ class ZoomScribe(CloudDiarizer):
     def turns(self, response: dict) -> list[Turn]:
         return turns_from_words([(w.speaker, w.start, w.end) for w in self.words(response)],
                                 self.params.get("max_gap_s", 0.2))
+
+
+class Precision(CloudDiarizer):
+    """pyannoteAI's diarization job, with ``segments: word``. It returns word-aligned times with speakers, and no text.
+
+    The service's own default is ``turn``, whose segments run across a speaker's pauses. The segments are
+    scored as the service returns them, and no pause is joined.
+    """
+
+    key_envs = ("PYANNOTE_STT_API_KEY", "PYANNOTEAI_API_KEY")
+    base = "https://api.pyannote.ai/v1"
+
+    def options(self) -> dict:
+        return {"model": self.params.get("model", "precision-3"), "segments": self.params.get("segments", "word")}
+
+    def request(self, audio: bytes, options: dict) -> dict:
+        auth, retries = {"Authorization": f"Bearer {self.key()}"}, self.params.get("retries", 5)
+        timeout_s = self.params.get("timeout_s", 7200)
+        with s3_link(self.params, self.name, audio, timeout_s) as link:
+            job = post(f"{self.base}/diarize", json.dumps({**options, "url": link}).encode(),
+                       {**auth, "Content-Type": "application/json"}, timeout_s=300, retries=retries)
+            return wait(lambda: post(f"{self.base}/jobs/{job['jobId']}", None, auth, timeout_s=300,
+                                     retries=retries, method="GET"),
+                        lambda r: r.get("status"), "succeeded", ("failed", "canceled"), timeout_s)
+
+    def turns(self, response: dict) -> list[Turn]:
+        return [Turn(t["speaker"], t["start"], t["end"]) for t in response["output"]["diarization"]]
 
 
 class GoogleChirp(CloudDiarizer):

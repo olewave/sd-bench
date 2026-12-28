@@ -335,6 +335,22 @@ def test_zoom_sends_a_presigned_link_and_gives_words_their_segment_speaker(tmp_p
     assert out.turns == [Turn("Speaker 1", 0.0, 0.9), Turn("Speaker 2", 1.0, 1.5)]
 
 
+def test_precision_asks_for_word_segments_and_returns_them_as_they_come(tmp_path, monkeypatch):
+    monkeypatch.setattr(cloud, "aws", lambda params, *args: {"text": "https://s3/x"})
+    monkeypatch.setenv("AWS_S3_BUCKET", "bucket")
+    turn = lambda spk, s, e: {"speaker": spk, "start": s, "end": e}
+    sent = _stub(monkeypatch, tmp_path, "PYANNOTEAI_API_KEY", [
+        {"jobId": "j1", "status": "created"}, {"status": "running"},
+        {"status": "succeeded", "output": {"diarization": [
+            turn("SPEAKER_00", 0, 0.5), turn("SPEAKER_01", 0.4, 0.9), turn("SPEAKER_00", 0.75, 1), turn("SPEAKER_00", 1.5, 2)]}}])
+    out = cloud.Precision("precision", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    assert json.loads(sent[0][1]) == {"model": "precision-3", "segments": "word", "url": "https://s3/x"}
+    # a short pause stays a pause, and the overlap is kept
+    assert out.turns == [Turn("SPEAKER_00", 0, 0.5), Turn("SPEAKER_01", 0.4, 0.9),
+                         Turn("SPEAKER_00", 0.75, 1), Turn("SPEAKER_00", 1.5, 2)]
+    assert not out.words
+
+
 def test_google_chirp_uploads_runs_a_batch_job_and_deletes_the_audio(tmp_path, monkeypatch):
     monkeypatch.setenv("GOOGLE_STT_PROJECT_ID", "proj")
     monkeypatch.setenv("GOOGLE_STT_BUCKET", "bkt")

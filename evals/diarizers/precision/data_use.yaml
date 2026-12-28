@@ -1,0 +1,46 @@
+system: "pyannoteAI Precision-3"
+version: "precision-3"
+maker: "pyannoteAI"
+filled_by: "Wei Chu (@weiwchu), Olewave, from pyannoteAI's public page. Verified by Matias Di Bernardo (@MatiasDiBernardo) from pyannoteAI"
+date: "2026-12-28"
+
+# pyannoteAI's Precision-3 post scores the model on 15 datasets, AMI and AMI-SDM
+# among them. That is evaluation, and it doesn't say whether a score chose
+# anything.
+# Its benchmark page says it kept test data out of its training set and names no
+# corpus. The answers below are pyannoteAI's own statement, made in pull request #43.
+sources:
+  docs: "https://docs.pyannote.ai/api-reference/diarize"
+  product: "https://www.pyannote.ai/blog/precision-3"
+  benchmark: "https://www.pyannote.ai/benchmark"
+  maker_statement: "https://github.com/olewave/sd-bench/pull/43"
+
+datasets:
+  en/ami:
+    train:
+      answer: "yes"
+      source: maker_statement
+      files: "the AMI training set, read as all of train.list"
+    dev:
+      answer: "no"
+      source: maker_statement
+      note: "The dev split chose the checkpoint and tuned hyperparameters, and was not trained on."
+    test_training:
+      answer: "no"
+      source: maker_statement
+      note: "pyannoteAI says the test split was not used for training."
+    test_tuning:
+      answer: "no"
+      source: maker_statement
+      note: "pyannoteAI says the test split was not used for any model decision."
+
+settings_chosen:
+  - setting: checkpoint and hyperparameters
+    value: "not published"
+    chosen_on: [en/ami/dev]
+    score: "results on the dev split. The metric is not published"
+    source: maker_statement
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.
