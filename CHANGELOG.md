@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Releases go to PyPI from GitHub.** Pushing a `v*` tag builds the `sd-bench` package and
+  publishes it with trusted publishing, so no token is stored anywhere.
 - **pyannoteAI Precision-3 has run on all four AMI cells.** A new adapter, `precision`, calls
   pyannoteAI's API with word-level segments. Matías Di Bernardo of pyannoteAI chose that
   setting and answered the data use questions.
