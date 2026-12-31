@@ -85,7 +85,7 @@ refuses to run without it.
 |---|---|
 | pyannote, nemotron | `<tool>/venv` |
 | diarizen | `<tool>/venv`, with its code checked out in `<tool>/repo` |
-| deepgram, gemini, mai_transcribe, elevenlabs, speechmatics, assemblyai, azure_speech, aws_transcribe, zoom_scribe, voxtral, grok, soniox, gladia, google_chirp, ibm | none, HTTPS from the shared venv. gemini and ibm also need ffmpeg. aws_transcribe and zoom_scribe also need the aws CLI |
+| deepgram, gemini, mai_transcribe, elevenlabs, speechmatics, assemblyai, azure_speech, aws_transcribe, zoom_scribe, voxtral, grok, soniox, gladia, qwen_audio, google_chirp, ibm | none, HTTPS from the shared venv. gemini and ibm also need ffmpeg. aws_transcribe, zoom_scribe and qwen_audio also need the aws CLI |
 
 ## Commercial endpoints
 
@@ -180,6 +180,7 @@ Read the upstream terms before you run a row commercially.
 | `grok` | a web API, called over HTTPS | the vendor's service | xAI's terms apply to every call. They could not be read on 25 December 2026, since the site refused our request |
 | `soniox` | a web API, called over HTTPS | the vendor's service | Soniox's terms apply to every call. They bar using its outputs to develop a benchmark, except for internal evaluation of Soniox, read on 25 December 2026. Ask Soniox before a run |
 | `gladia` | a web API, called over HTTPS | the vendor's service | Gladia's terms apply to every call. The page read on 25 December 2026 names no ban on benchmarking |
+| `qwen_audio` | a web API, called over HTTPS | the vendor's service | Alibaba Cloud's product terms apply to every call. The page read on 25 December 2026 names no ban on benchmarking. A clause bars using its software to build a competitive product |
 | `google_chirp` | a web API, called over HTTPS | the vendor's service | Google Cloud's terms apply to every call |
 | `ibm` | a web API, called over HTTPS | the vendor's service | IBM's terms apply to every call. Its general Cloud Services Agreement could not be read on 22 December 2026, and its federal versions name no ban on benchmarking |
 

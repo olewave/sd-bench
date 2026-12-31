@@ -1,0 +1,28 @@
+system: "Qwen-Audio-3.1-ASR-Flash"
+version: "qwen-audio-3.1-asr-flash-filetrans"
+maker: "Alibaba Cloud"
+filled_by: "Wei Chu (@weiwchu), Olewave, from Alibaba Cloud's public pages, until Alibaba Cloud files its own"
+date: "2026-12-25"
+
+# The pages listed below don't name AMI or say which data trained the model.
+# They don't say whether test sets were kept out,
+# so every answer is "not disclosed".
+sources:
+  docs: "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-asr-filetrans-http-api"
+  product: "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-3-1-asr-flash-filetrans"
+  training: "https://www.alibabacloud.com/help/en/model-studio/qwen-and-wan-training-data-disclosure"
+  recipe: "https://github.com/olewave/sd-bench/blob/main/evals/diarizers/qwen_audio/config.yaml"
+
+datasets:
+  en/ami: {answer: "not disclosed"}
+
+settings_chosen:
+  - setting: max_gap_s, the longest pause that joins two words into one turn
+    value: "0.3"
+    chosen_on: [en/ami/dev]
+    score: "mean DER of the headset and distant dev cells, no collar, swept from 0 to 2 s"
+    source: recipe
+
+statement: >-
+  To the best of my knowledge these answers are true for the version above.
+  I will update this file when a new version changes them.
