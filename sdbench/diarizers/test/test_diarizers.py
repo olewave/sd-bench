@@ -403,6 +403,15 @@ def test_qwen_audio_reads_the_signed_result_without_the_key(tmp_path, monkeypatc
     assert out.words == [Turn("0", 0.0, 0.4, "We're"), Turn("0", 0.5, 0.9, "here"), Turn("1", 1.0, 1.5, "hello")]
 
 
+def test_qwen_audio_ends_a_word_at_a_lone_space_and_at_a_full_width_comma(tmp_path):
+    piece = lambda t, punctuation="": {"text": t, "punctuation": punctuation, "begin_time": 0, "end_time": 100}
+    pieces = [piece(" "), piece("think"), piece(" "), piece("we"), piece("'"), piece("ll"), piece(" go", "，"),
+              piece("thanks", "-"), piece("a"), piece("lot", ". "), piece("Bye")]
+    words = cloud.QwenAudio("qwen_audio", {}, tmp_path).words(
+        {"transcripts": [{"sentences": [{"speaker_id": 0, "words": pieces}]}]})
+    assert [w.word for w in words] == ["think", "we'll", "go", "thanksalot", "Bye"]
+
+
 def test_google_chirp_uploads_runs_a_batch_job_and_deletes_the_audio(tmp_path, monkeypatch):
     monkeypatch.setenv("GOOGLE_STT_PROJECT_ID", "proj")
     monkeypatch.setenv("GOOGLE_STT_BUCKET", "bkt")

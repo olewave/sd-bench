@@ -759,7 +759,10 @@ class QwenAudio(CloudDiarizer):
         return {**out, "usage": done.get("usage")}  # the tokens it bills
 
     def words(self, response: dict) -> list[Turn]:
-        """A piece with no space before it carries on the word before, so " We", "'" and "re" are one word."""
+        """A piece with no space before it carries on the word before, so " We", "'" and "re" are one word.
+
+        The space can also come as a piece of its own, and a full-width comma ends a word with no space after it.
+        """
         out = []
         for t in response.get("transcripts") or []:
             for s in t.get("sentences") or []:
@@ -772,7 +775,8 @@ class QwenAudio(CloudDiarizer):
                         out.append(Turn(str(s["speaker_id"]), w["begin_time"] / 1000, w["end_time"] / 1000, text))
                     elif text:
                         out[-1] = Turn(out[-1].speaker, out[-1].start, w["end_time"] / 1000, out[-1].word + text)
-                    new = (new and not text) or (w.get("punctuation") or "")[-1:].isspace()
+                    end = (w["text"] + (w.get("punctuation") or ""))[-1:]
+                    new = (new and not text) or end.isspace() or end == "，"
         return out
 
     def turns(self, response: dict) -> list[Turn]:
