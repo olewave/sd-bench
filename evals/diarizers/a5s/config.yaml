@@ -24,12 +24,13 @@ version: "a5s-async-v1"
 params:
   model: a5s-async-v1
   language: en
-  # The service's default. True aligns every word to the audio, for the higher price.
-  accurate_timestamping: false
+  # Aligns every word to the audio, at $0.25 per audio hour where the default costs $0.18.
+  # Chosen on AMI dev. On ten dev meetings it lowered DER and left cpWER the same.
+  accurate_timestamping: true
   timeout_s: 7200
-  # THE ROW'S ONE SETTING, as in the Deepgram recipe. A starting value, to be
-  # replaced by a sweep on AMI dev from 0 to 2 s before any test score is reported.
-  max_gap_s: 0.3
+  # THE ROW'S OTHER SETTING, as in the Deepgram recipe. Chosen by a sweep on AMI dev
+  # from 0 to 2 s, on the ten dev meetings run so far.
+  max_gap_s: 0.35
   retries: 5
   cache: true
   # Uncomment to cap spend while testing a new key.
