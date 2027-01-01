@@ -276,6 +276,22 @@ def test_assemblyai_uploads_then_polls_and_reads_milliseconds(tmp_path, monkeypa
     assert out.turns == [Turn("A", 0.0, 0.9), Turn("B", 1.0, 1.5)]
 
 
+def test_a5s_uploads_asks_once_and_deletes_what_the_service_keeps(tmp_path, monkeypatch):
+    word = lambda text, s, e, spk: {"text": text, "start": s, "end": e, "speaker": spk}
+    sent = _stub(monkeypatch, tmp_path, "AIRCAPS_API_KEY", [
+        {"id": "file_1"}, {"id": "tr_1", "status": "queued"}, {"status": "processing"},
+        {"status": "completed", "words": [word("Hey,", 0, 0.4, "speaker_0"), word("there.", 0.5, 0.9, "speaker_0"),
+                                          word("Hello.", 0.8, 1.5, "speaker_1")]},
+        {"id": "tr_1", "status": "completed"}])
+    out = cloud.A5S("a5s", {"max_calls": 1}, tmp_path).diarize(str(tmp_path / "a.wav"))
+    assert sent[0][1] == b"audio a"
+    assert json.loads(sent[1][1]) == {"model": "a5s-async-v1", "language_code": "en",
+                                      "accurate_timestamping": False, "file_id": "file_1"}
+    assert len(sent) == 5 and sent[4][0].endswith("/transcripts/tr_1") and sent[4][2] == "DELETE"
+    assert out.turns == [Turn("speaker_0", 0, 0.9), Turn("speaker_1", 0.8, 1.5)]  # overlap is kept
+    assert [w.word for w in out.words] == ["Hey,", "there.", "Hello."]
+
+
 def test_azure_speech_sends_no_enhanced_mode(tmp_path, monkeypatch):
     sent = _stub(monkeypatch, tmp_path, "AZURE_SPEECH_API_KEY", [MAI_RESPONSE])
     monkeypatch.setenv("AZURE_SPEECH_ENDPOINT", "https://res.cognitiveservices.azure.com/")
