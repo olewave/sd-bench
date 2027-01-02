@@ -475,6 +475,41 @@ class AssemblyAI(CloudDiarizer):
                                 self.params.get("max_gap_s", 0.2))
 
 
+class A5S(AssemblyAI):
+    """AirCaps AI's A5S Async transcript. Upload, ask, wait, then delete what the service keeps.
+
+    Speaker labels are always on, and word times come in seconds. No speaker count is sent.
+    """
+
+    key_envs = ("AIRCAPS_STT_API_KEY", "AIRCAPS_API_KEY")
+    base = "https://api.aircaps.com/v1"
+
+    def options(self) -> dict:
+        p = self.params
+        return {"model": p.get("model", "a5s-async-v1"), "language_code": p.get("language", "en"),
+                "accurate_timestamping": bool(p.get("accurate_timestamping", False))}
+
+    def request(self, audio: bytes, options: dict) -> dict:
+        auth, retries = {"Authorization": f"Bearer {self.key()}"}, self.params.get("retries", 5)
+        up = post(f"{self.base}/files", audio, {**auth, "Content-Type": "application/octet-stream"},
+                  timeout_s=900, retries=retries)
+        # the key makes a retried create return the first job, so a meeting is never billed twice
+        job = post(f"{self.base}/transcripts", json.dumps({**options, "file_id": up["id"]}).encode(),
+                   {**auth, "Content-Type": "application/json", "Idempotency-Key": up["id"]},
+                   timeout_s=300, retries=retries)
+        url = f"{self.base}/transcripts/{job['id']}"
+        try:  # ?wait=120 answers as soon as the job ends, so no time is lost between polls
+            return wait(lambda: post(f"{url}?wait=120", None, auth, timeout_s=300, retries=retries, method="GET"),
+                        lambda r: r.get("status"), "completed", ("error",), self.params.get("timeout_s", 7200))
+        finally:  # takes the upload with it, and cancels a job that never finished
+            with contextlib.suppress(DiarizerError, ValueError):
+                post(url, None, auth, timeout_s=60, retries=1, method="DELETE")
+
+    def words(self, response: dict) -> list[Turn]:
+        return [Turn(w["speaker"], w["start"], w["end"], "".join(w["text"].split()))
+                for w in response.get("words") or [] if w.get("speaker") is not None]
+
+
 class AzureSpeech(MaiTranscribe):
     """Azure Speech's own model on the same fast transcription endpoint, with no ``enhancedMode``."""
 

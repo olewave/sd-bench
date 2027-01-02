@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A5S Async v1 has an adapter.** `a5s` uploads a meeting to AirCaps AI, reads the words with
+  their speakers, and deletes the transcript and the upload from the service. It has not run yet.
 - **pyannoteAI Precision-3 has run on all four AMI cells.** A new adapter, `precision`, calls
   pyannoteAI's API with word-level segments. Matías Di Bernardo of pyannoteAI chose that
   setting and answered the data use questions.

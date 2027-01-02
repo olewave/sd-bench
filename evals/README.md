@@ -85,7 +85,7 @@ refuses to run without it.
 |---|---|
 | pyannote, nemotron, nemotron_transcribe, moss, fun_asr | `<tool>/venv` |
 | diarizen, wespeaker, 3dspeaker, pandemonium | `<tool>/venv`, with its code checked out in `<tool>/repo` |
-| deepgram, gemini, mai_transcribe, elevenlabs, speechmatics, assemblyai, azure_speech, aws_transcribe, zoom_scribe, precision, google_chirp, ibm | none, HTTPS from the shared venv. gemini and ibm also need ffmpeg. aws_transcribe, zoom_scribe and precision also need the aws CLI |
+| deepgram, gemini, mai_transcribe, elevenlabs, speechmatics, assemblyai, azure_speech, aws_transcribe, zoom_scribe, precision, a5s, google_chirp, ibm | none, HTTPS from the shared venv. gemini and ibm also need ffmpeg. aws_transcribe, zoom_scribe and precision also need the aws CLI |
 
 ## Commercial endpoints
 
@@ -183,6 +183,7 @@ Read the upstream terms before you run a row commercially.
 | `aws_transcribe` | a web API, called over HTTPS | the vendor's service | the AWS Service Terms apply to every call. Section 1.8 allows benchmarks, and a published one must include what is needed to replicate it |
 | `zoom_scribe` | a web API, called over HTTPS | the vendor's service | Zoom's Terms of Service apply to every call. Section 8(vi) bars using the service to build or benchmark a competitive product or service |
 | `precision` | a web API, called over HTTPS | the vendor's service | pyannoteAI's terms apply to every call. The version of 22 October 2026, read on 28 December 2026, names no ban on benchmarking. It bars using the results to train a similar diarization program |
+| `a5s` | a web API, called over HTTPS | the vendor's service | AirCaps AI's terms apply to every call. They allow benchmarking the service and publishing the results, read on 31 December 2026. They bar using its output to train or improve a speech model |
 | `google_chirp` | a web API, called over HTTPS | the vendor's service | Google Cloud's terms apply to every call |
 | `ibm` | a web API, called over HTTPS | the vendor's service | IBM's terms apply to every call. Its general Cloud Services Agreement could not be read on 22 December 2026, and its federal versions name no ban on benchmarking |
 
